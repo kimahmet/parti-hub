@@ -1,3 +1,7 @@
 ref/
 node_modules/
 .DS_Store
+www/
+ios/App/build/
+ios/App/App/public/
+ios/DerivedData/

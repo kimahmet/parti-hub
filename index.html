@@ -58,6 +58,7 @@ button:disabled{opacity:.35;pointer-events:none}
 .chip small{font-weight:600;margin-left:6px;opacity:.7}
 .box{background:var(--card);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
 .label{font-size:13px;color:var(--mute)}
+.bko{background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:2px;text-align:left}.bko.done b{text-decoration:line-through;color:var(--mute)}
 .big{font:700 30px/1.1 -apple-system,"SF Pro Display",system-ui,sans-serif;overflow-wrap:anywhere}
 .board{display:grid;gap:0;background:var(--card);border-radius:18px;padding:4px 16px}
 .bar{display:grid;grid-template-columns:7em 1fr 2.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:.5px solid var(--sep)}
@@ -135,7 +136,7 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 @keyframes rot{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (orientation:portrait){#xRot{display:flex}}
 #xQuit{z-index:2;position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;min-height:44px;padding:0;font-size:22px;color:#fff;background:rgba(60,60,67,.5)}
-#kbCard.rot90{transform:rotate(90deg)}#kbCard.rot-90{transform:rotate(-90deg)}
+#kbCard.rot90{transform:rotate(90deg)}#kbCard.rot180{transform:rotate(180deg)}#kbCard.rot-90{transform:rotate(-90deg)}
 #kbCard.rot90,#kbCard.rot-90{inset:auto;left:50%;top:50%;width:100vh;height:100vw;translate:-50% -50%}
 .dev{background:repeating-linear-gradient(-45deg,#00e5ff 0 14px,#b6ff00 14px 28px);color:#121110;border:2px dashed #121110;border-radius:8px;font-family:ui-monospace,Menlo,monospace;backdrop-filter:none}
 @media(prefers-reduced-motion:reduce){.flap,button{transition:none}}
@@ -236,7 +237,7 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 </section>
 <section class="screen" id="bkTurn">
   <span class="tag" id="bkLeft"></span>
-  <div class="handoff"><span class="label">Sıra</span><div class="who" id="bkWho"></div><p class="muted">Kendinle ilgili bir evet/hayır sorusu sor.</p></div>
+  <div class="handoff"><span class="label">Sıra</span><div class="who" id="bkWho"></div><p class="muted">Kendinle ilgili bir evet/hayır sorusu sor.</p><div class="names" id="bkOthers"></div></div>
   <div class="row"><button class="go" id="bkGot">Bildi!</button><button id="bkNext">Sıradaki</button></div>
   <button id="bkEnd">Bitir</button>
 </section>
@@ -361,8 +362,8 @@ $('impSeen').onclick=()=>{iturn++;if(iturn<I.ns.length)impPass();else{$('impFirs
 $('impShowBtn').onclick=e=>{e.currentTarget.hidden=true;$('impWho').textContent=I.ns[I.imp];$('impW2').textContent=I.word;$('impReveal').hidden=false};
 
 // KIM BU
-let kbDeck=[],kbTurn=0,kbRound={},kbCur=null,kbT=null,kbLeft=60,kbLog=[];
-const KBSEC=60;
+let kbDeck=[],kbTurn=0,kbRound={},kbCur=null,kbT=null,kbLeft=20,kbLog=[];
+const KBSEC=20;
 function renderKb(){const ns=names();if(kbTurn>=ns.length)kbTurn=0;$('kbWho').textContent=ns[kbTurn];$('kbProg').textContent=`Tur: ${kbTurn+1}/${ns.length} oyuncu`}
 // every player gets the same difficulty pattern; every correct card is 1 point
 const KBPAT=[1,2,1,3,2,1,2,3];let kbBags={},kbI=0;
@@ -414,15 +415,18 @@ function tdResult(){const avg={};T.ns.forEach(n=>{const g=V.got[n];avg[n]=g.leng
 
 // ---- tilt (Kim Bu?): gravity z in Android convention; iOS reports the opposite sign
 const IOS=typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function',SG=IOS?-1:1;
-let grav={x:0,z:0},armed=true,motionAsked=false;
-function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.z==null)return;grav={x:SG*g.x,z:SG*g.z};
+let grav={x:0,y:0,z:0},armed=true,motionAsked=false,upAng=null;
+function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.z==null)return;grav={x:SG*g.x,y:SG*g.y,z:SG*g.z};if(Math.hypot(grav.x,grav.y)>6)upAng=Math.round(Math.atan2(grav.x,grav.y)/(Math.PI/2))*90;if($('kbPlay').classList.contains('on'))setRot();
   const z=grav.z;if(Math.abs(z)<3){armed=true;return}if(!armed)return;
   if(z<-6){armed=false;kbMark(true)}else if(z>6){armed=false;kbMark(false)}} // screen to floor = bildim, to ceiling = pas
 async function tiltOn(){if(motionAsked)return;motionAsked=true;
   try{if(IOS&&await DeviceMotionEvent.requestPermission()!=='granted')return}catch(e){return}
   addEventListener('devicemotion',onMotion)}
-// portrait-locked phone held sideways: turn the card so it reads upright
-function setRot(){const c=$('kbCard');c.classList.remove('rot90','rot-90');if(innerHeight>innerWidth&&Math.abs(grav.x)>5)c.classList.add(grav.x>0?'rot90':'rot-90')}
+// upAng: which way is world-up, clockwise from the phone's top (only updated while the phone stands upright).
+// The OS already turned the page by the screen angle (or not, if rotation is locked); rotate the card by the rest.
+const scrAng=()=>((screen.orientation?.angle??window.orientation??0)+360)%360;
+function setRot(){if(upAng===null)return;const r=((upAng-scrAng())%360+540)%360-180,cls=r===90?'rot90':r===-90?'rot-90':r===-180||r===180?'rot180':'';
+  const c=$('kbCard');if(c.dataset.r===cls)return;c.dataset.r=cls;c.classList.remove('rot90','rot-90','rot180');if(cls)c.classList.add(cls)}
 
 // ---- Ben Kimim?: everyone gets a level-1 card; turns rotate; solving order scores 3-2-1
 let B=null;
@@ -434,7 +438,8 @@ function bkDeal(){if(B.deal>=B.ns.length){B.turn=0;return bkTurn()}
 $('bkDealBtn').onclick=()=>{if(B.shown){B.shown=false;B.deal++}else B.shown=true;bkDeal()};
 function bkTurn(){const left=B.ns.map((_,i)=>i).filter(i=>!B.solved.includes(i));if(!left.length)return bkFinish();
   while(B.solved.includes(B.turn))B.turn=(B.turn+1)%B.ns.length;
-  $('bkWho').textContent=B.ns[B.turn];$('bkLeft').textContent=`${left.length} kişi bulamadı`;
+  $('bkWho').textContent=B.ns[B.turn];
+  $('bkOthers').innerHTML=B.ns.map((n,i)=>i===B.turn?'':`<div class="bko${B.solved.includes(i)?' done':''}"><span class="muted small">${esc(n)}</span><b>${esc(B.card[i])}</b></div>`).join('');$('bkLeft').textContent=`${left.length} kişi bulamadı`;
   $('bkPassName').textContent=B.ns[B.turn];$('bkPassOk').textContent=`Ben ${B.ns[B.turn]}, aldım`;;go('bkPass')}
 $('bkPassOk').onclick=()=>go('bkTurn');
 $('bkGot').onclick=()=>{B.solved.push(B.turn);B.turn=(B.turn+1)%B.ns.length;bkTurn()};

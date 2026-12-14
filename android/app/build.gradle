@@ -24,6 +24,8 @@ android {
     }
     buildTypes {
         release {
+            // shortcut: signed with the debug key for sideloading; use a real keystore before any store upload
+            signingConfig signingConfigs.debug
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

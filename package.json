@@ -4,7 +4,7 @@
   "license": "GPL-3.0-or-later",
   "scripts": {
     "test": "node --test test/",
-    "www": "rm -rf www && mkdir www && cp -R index.html pack.js x.js pose.js yt.js manifest.json icon-512.png dans www/",
+    "www": "rm -rf www && mkdir www && printf '<!DOCTYPE html><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>Parti</title><p style=\"font:17px system-ui;padding:40px\">Parti için internet bağlantısı gerekiyor.</p>' > www/index.html",
     "ios": "npm run www && npx cap sync ios"
   },
   "dependencies": {

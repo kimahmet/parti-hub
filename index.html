@@ -129,7 +129,12 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 #dansFrame,#xLayer{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9;background:#000}
 #xCanvas{width:100%;height:100%;display:block}
 #xStatus{position:absolute;left:0;right:0;top:45%;text-align:center;color:#fff;font-weight:700;margin:0}
-#xQuit{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;min-height:44px;padding:0;font-size:22px;color:#fff;background:rgba(60,60,67,.5)}
+#dansQuit{position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));left:12px;width:44px;min-height:44px;padding:0;font-size:22px;color:#fff;background:rgba(60,60,67,.5)}
+#xRot{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0d0a1a;color:#fff;font-weight:700;font-size:20px;text-align:center;padding:24px}
+#xRot i{width:64px;height:112px;border:5px solid #fff;border-radius:16px;animation:rot 2.2s ease-in-out infinite}
+@keyframes rot{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (orientation:portrait){#xRot{display:flex}}
+#xQuit{z-index:2;position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;min-height:44px;padding:0;font-size:22px;color:#fff;background:rgba(60,60,67,.5)}
 #kbCard.rot90{transform:rotate(90deg)}#kbCard.rot-90{transform:rotate(-90deg)}
 #kbCard.rot90,#kbCard.rot-90{inset:auto;left:50%;top:50%;width:100vh;height:100vw;translate:-50% -50%}
 .dev{background:repeating-linear-gradient(-45deg,#00e5ff 0 14px,#b6ff00 14px 28px);color:#121110;border:2px dashed #121110;border-radius:8px;font-family:ui-monospace,Menlo,monospace;backdrop-filter:none}
@@ -300,8 +305,8 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 </section>
 </main>
 <div id="ytLayer" hidden><div id="ytBox"></div><canvas id="ytCam"></canvas><div id="ytScore"></div><p id="ytStatus"></p><button class="go" id="ytGo" hidden>Başla</button><button id="ytQuit" aria-label="Çık">×</button></div>
-<iframe id="dansFrame" allow="camera;autoplay;fullscreen" hidden></iframe>
-<div id="xLayer" hidden><canvas id="xCanvas"></canvas><p id="xStatus"></p><button id="xQuit" aria-label="Çık">×</button></div>
+<iframe id="dansFrame" allow="camera;autoplay;fullscreen" hidden></iframe><button id="dansQuit" aria-label="Çık" hidden>×</button>
+<div id="xLayer" hidden><canvas id="xCanvas"></canvas><p id="xStatus"></p><div id="xRot"><i></i>Telefonu yan çevir</div><button id="xQuit" aria-label="Çık">×</button></div>
 <script src="pack.js"></script>
 <script>
 {
@@ -490,10 +495,12 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-go=home]')){rag
 let pairAt=0,pair=[];
 function dansSetup(){const ns=names();pair=[ns[pairAt%ns.length],ns[(pairAt+1)%ns.length]];pairAt=(pairAt+2)%ns.length;
   $('dansL').textContent=pair[0];$('dansR').textContent=pair[1];renderYt();go('dansSetup')}
-$('dansStart').onclick=()=>{const f=$('dansFrame');f.src='dans/index.html';f.hidden=false};
+const dansClose=()=>{const f=$('dansFrame');f.hidden=true;f.src='about:blank';$('dansQuit').hidden=true};
+$('dansStart').onclick=()=>{const f=$('dansFrame');f.src='dans/index.html';f.hidden=false;$('dansQuit').hidden=false};
+$('dansQuit').onclick=dansClose;
 addEventListener('message',e=>{if(e.source!==$('dansFrame').contentWindow||e.data?.type!=='dans-result')return;
   const v={};(e.data.scores||[]).forEach(p=>{const n=pair[p.seat];if(n)v[n]=Math.round(p.score)||0});
-  setTimeout(()=>{const f=$('dansFrame');f.hidden=true;f.src='about:blank';placePts(v);done('dans')},5000)});
+  setTimeout(()=>{if($('dansFrame').hidden)return;dansClose();placePts(v);done('dans')},5000)});
 
 // ---- YouTube dances: recorded routines live on this device (+ any shipped in pack.js)
 const ytLoad=()=>[...(PACK.dances||[]),...load('yt-routines',[])];
@@ -506,15 +513,16 @@ $('ytRec').onclick=()=>ytRun(async(m,L)=>{const id=m.videoId($('ytUrl').value);i
 $('ytList').addEventListener('click',e=>{const i=e.target.closest('[data-yt]')?.dataset.yt;if(i==null)return;const r=ytLoad()[+i];
   ytRun(async(m,L)=>{const sc=await m.play(L,r,(live,tot)=>{$('ytScore').innerHTML=pair.map((n,k)=>`<span>${esc(n)} ${tot[k]}</span>`).join('')});
     const v={};pair.forEach((n,k)=>v[n]=sc[k]);placePts(v);done('dans')})});
-$('ytQuit').onclick=()=>location.reload();
+$('ytQuit').onclick=async()=>{(await import('./pose.js')).quit();$('ytLayer').hidden=true;$('ytBox').replaceChildren()};
 
 // ---- Escape from the X
 let xMod=null;
-$('xStart').onclick=async()=>{$('xErr').textContent='';$('xLayer').hidden=false;
+const xLock=on=>{try{const o=screen.orientation;on?o.lock('landscape').catch(()=>{}):o.unlock()}catch(e){}};
+$('xStart').onclick=async()=>{$('xErr').textContent='';$('xLayer').hidden=false;xLock(1);
   try{xMod=xMod||await import('./x.js');await xMod.playX({names:names(),canvas:$('xCanvas'),onStatus:t=>$('xStatus').textContent=t,onPoint:(n,p)=>addPts(n,p)});
-    $('xLayer').hidden=true;done('x')}
-  catch(err){$('xLayer').hidden=true;$('xErr').textContent='Kamera açılamadı: '+(err?.message||err)}};
-$('xQuit').onclick=()=>location.reload();
+    $('xLayer').hidden=true;xLock(0);done('x')}
+  catch(err){if($('xLayer').hidden)return;$('xLayer').hidden=true;xLock(0);$('xErr').textContent='Kamera açılamadı: '+(err?.message||err)}};
+$('xQuit').onclick=async()=>{$('xLayer').hidden=true;xLock(0);(await import('./pose.js')).quit()};
 
 // shortcut: DEV skip buttons for checking the UI without camera/sensors; set DEV=false for release.
 const DEV=false; // the dev preview build sets this to true

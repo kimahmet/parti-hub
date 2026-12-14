@@ -29,7 +29,8 @@ export async function playX({ names, canvas, onStatus, onPoint }) {
   const cam = await camera(), video = cam.video;
   onStatus('Vücut takibi yükleniyor…');
   const L = await landmarker(6);
-  let people = [], last = -1, tracks = [], phase = 'line', rects = [], t0 = 0, round = 0, verdict = new Map(), running = true;
+  if (cam.dead) throw new Error('iptal');
+  let prev = performance.now(), people = [], last = -1, tracks = [], phase = 'line', rects = [], t0 = 0, round = 0, verdict = new Map(), running = true;
   const fit = () => { canvas.width = canvas.clientWidth * devicePixelRatio; canvas.height = canvas.clientHeight * devicePixelRatio; };
   fit(); addEventListener('resize', fit);
   const stop = () => { running = false; cam.stop(); removeEventListener('resize', fit); };
@@ -45,7 +46,10 @@ export async function playX({ names, canvas, onStatus, onPoint }) {
     canvas.onclick = () => { if (phase === 'line' && people.length) startRounds(); };
 
     const frame = (now) => {
-      if (!running) return;
+      if (!running || cam.dead) return stop();
+      // portrait: the hub shows a "rotate the phone" overlay; freeze the clock until landscape
+      if (innerHeight > innerWidth) { t0 += now - prev; prev = now; requestAnimationFrame(frame); return; }
+      prev = now;
       if (video.currentTime !== last) { last = video.currentTime; people = L.detectForVideo(video, now).landmarks || []; }
       const W = canvas.width, H = canvas.height, vw = video.videoWidth, vh = video.videoHeight;
       // cover-fit the mirrored video; landmarks map through the same transform

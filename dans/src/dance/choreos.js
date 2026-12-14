@@ -40,7 +40,7 @@ export const CHOREOS = [
     title: 'SUGAR DISCO',
     difficulty: 1,
     bpm: 108,
-    coach: { main: '#ff4fd8', glow: '#ffb3f0' },
+    coach: { main: '#7b61ff', glow: '#ffb3f0' },
     blurb: 'Arms only. Point to the sky, hands on your hips!',
     phrases: {
       A: ['discoR', 'diagR', 'discoR', 'diagR', 'discoL', 'diagL', 'discoL', 'diagL'],
@@ -71,7 +71,7 @@ export const CHOREOS = [
     title: 'ROBO BOOGIE',
     difficulty: 2,
     bpm: 116,
-    coach: { main: '#36e0ff', glow: '#b8f4ff' },
+    coach: { main: '#0a84ff', glow: '#b8f4ff' },
     blurb: 'Move like a robot: sharp arms, zig and zag!',
     phrases: {
       A: ['robot', 'zigR', 'robot', 'zigL', 'robot', 'zigR', 'zigL', 'flex'],
@@ -103,7 +103,7 @@ export const CHOREOS = [
     title: 'STARLIGHT POP',
     difficulty: 3,
     bpm: 124,
-    coach: { main: '#fff27a', glow: '#fffbd0' },
+    coach: { main: '#ffcc00', glow: '#fffbd0' },
     blurb: 'Legs too! Kicks, flamingos and a super fast clap part.',
     phrases: {
       A: ['star', 'rest', 'kickR', 'kickL', 'star', 'rest', 'kneeR', 'kneeL'],

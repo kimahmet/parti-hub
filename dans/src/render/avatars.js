@@ -13,7 +13,7 @@ import { skeletonFromDirs, poseDirs } from '../dance/poses.js';
 
 const TAU = Math.PI * 2;
 const INK = '#1b0b2e';
-const RAINBOW = ['#ff4d4d', '#ff9f1c', '#ffe14d', '#4ddb6a', '#3fa9ff', '#a66bff'];
+const RAINBOW = ['#ff4d4d', '#ff9500', '#ffe14d', '#4ddb6a', '#3fa9ff', '#bf5af2'];
 
 function seg(ctx, a, b, width, color) {
   ctx.strokeStyle = color;

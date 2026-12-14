@@ -406,7 +406,7 @@ const go = () => {
   started = true;
   requestAnimationFrame(frame);
 };
-document.fonts?.load('16px "Press Start 2P"').finally(go);
+go();
 setTimeout(go, 1500);
 
 // handy for debugging in the browser console

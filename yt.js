@@ -43,6 +43,7 @@ export async function record(layer, id) {
   let last = -1, lastT = -1;
   return new Promise((resolve) => {
     const tick = (now) => {
+      if (cam.dead) { player.destroy(); return; } // quit
       const st = player.getPlayerState();
       if (st === YT.PlayerState.ENDED) { cam.stop(); const title = player.getVideoData()?.title || id; player.destroy(); return resolve({ id, title, frames }); }
       let people = [];
@@ -64,6 +65,7 @@ export async function play(layer, routine, onLive) {
   let lv = [0, 0], n = 0, last = -1, people = [], lastT = -1;
   return new Promise((resolve) => {
     const tick = (now) => {
+      if (cam.dead) { player.destroy(); return; } // quit
       const st = player.getPlayerState();
       if (st === YT.PlayerState.ENDED) { cam.stop(); player.destroy(); return resolve(sum.map((s) => Math.round(n ? s / n * 100 : 0))); }
       if (cam.video.currentTime !== last) {

@@ -91,7 +91,7 @@ export class Stage {
       const f = (y - VANISH.y) / (VIEW_H - VANISH.y);
       return VANISH.x + ((i / cols) * 2 - 1) * VIEW_W * 1.25 * f;
     };
-    ctx.fillStyle = '#12051f';
+    ctx.fillStyle = '#0d0a1a';
     ctx.fillRect(0, FLOOR_Y, VIEW_W, VIEW_H - FLOOR_Y);
     for (let j = 0; j < rows; j++) {
       const y0 = yAt(j);

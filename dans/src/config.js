@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Dance Fever - global constants
+// Dans - global constants
 // Every "magic number" of the game lives here so it can be tuned in one place.
 // ---------------------------------------------------------------------------
 
@@ -11,16 +11,16 @@ export const VIEW_H = 720;
 // The two seats. Player 1 dances on the LEFT of the camera mirror, player 2
 // on the RIGHT, and their avatars stand on the same sides of the stage.
 export const PLAYERS = [
-  { label: 'P1', color: '#ff4fd8', light: '#ffc2f2', x: 230, pan: -0.6 },
-  { label: 'P2', color: '#36e0ff', light: '#b8f4ff', x: 1050, pan: 0.6 },
+  { label: 'P1', color: '#7b61ff', light: '#ffc2f2', x: 230, pan: -0.6 },
+  { label: 'P2', color: '#0a84ff', light: '#b8f4ff', x: 1050, pan: 0.6 },
 ];
 
 // Selectable dancers. Colours: outfit, outfit shade, skin / head, accent.
 export const AVATARS = [
-  { id: 'uni', name: 'UNI', kind: 'unicorn', outfit: '#ff5fa8', shade: '#c8327c', skin: '#ffffff', accent: '#ffd23f' },
-  { id: 'bolt', name: 'BOLT', kind: 'robot', outfit: '#3f8cff', shade: '#2554b8', skin: '#cfd8e6', accent: '#7cfcff' },
-  { id: 'mimi', name: 'MIMI', kind: 'cat', outfit: '#a66bff', shade: '#6e3ccc', skin: '#ffa94d', accent: '#fff27a' },
-  { id: 'zap', name: 'ZAP', kind: 'alien', outfit: '#ffd23f', shade: '#d39b00', skin: '#7cff6b', accent: '#ff4fd8' },
+  { id: 'uni', name: 'PONİ', kind: 'unicorn', outfit: '#ff5fa8', shade: '#c8327c', skin: '#ffffff', accent: '#ffd23f' },
+  { id: 'bolt', name: 'ROBO', kind: 'robot', outfit: '#3f8cff', shade: '#2554b8', skin: '#cfd8e6', accent: '#7cfcff' },
+  { id: 'mimi', name: 'PATİ', kind: 'cat', outfit: '#bf5af2', shade: '#6e3ccc', skin: '#ffa94d', accent: '#ffcc00' },
+  { id: 'zap', name: 'UFO', kind: 'alien', outfit: '#ffd23f', shade: '#d39b00', skin: '#7cff6b', accent: '#7b61ff' },
 ];
 
 // Canonical body proportions (logical pixels at scale 1). Avatars and the
@@ -47,8 +47,8 @@ export const JUDGE = {
   early: 0.2,             // s before the beat
   late: 0.5,              // s after the beat
   ratings: [
-    { name: 'PERFECT', min: 0.85, points: 1000, color: '#fff27a' },
-    { name: 'GOOD', min: 0.7, points: 650, color: '#7cffb2' },
+    { name: 'PERFECT', min: 0.85, points: 1000, color: '#ffcc00' },
+    { name: 'GOOD', min: 0.7, points: 650, color: '#34c759' },
     { name: 'OK', min: 0.5, points: 300, color: '#7cd8ff' },
     { name: 'MISS', min: -1, points: 0, color: '#ff7a9c' },
   ],
@@ -72,8 +72,7 @@ export const KEYS = [
   { prev: ['ArrowLeft'], next: ['ArrowRight'], ok: ['ArrowUp', 'ArrowDown'] },
 ];
 
-export const FONT = '"Press Start 2P", "Courier New", monospace';
-export const GAME_TITLE = 'DANCE FEVER';
-export const STUDIO = "Bianco's Labs";
+export const FONT = '-apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+export const GAME_TITLE = 'DANS';
 
-export const NEON = ['#ff4fd8', '#a66bff', '#36e0ff', '#7cffb2', '#fff27a', '#ff9f1c'];
+export const NEON = ['#7b61ff', '#bf5af2', '#0a84ff', '#34c759', '#ffcc00', '#ff9500'];

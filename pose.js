@@ -15,11 +15,19 @@ export async function landmarker(numPoses) {
   return lm;
 }
 
+// quit(): the hub's × button. Stops every open camera; loops see cam.dead and end, a camera still opening is closed.
+let gen = 0;
+const open = new Set();
+export function quit() { gen++; for (const c of open) c.stop(); }
 export async function camera() {
+  const g = gen;
   const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
   const video = Object.assign(document.createElement('video'), { srcObject: stream, playsInline: true, muted: true });
-  await video.play();
-  return { video, stop: () => stream.getTracks().forEach((t) => t.stop()) };
+  const cam = { video, dead: false, stop: () => { cam.dead = true; open.delete(cam); stream.getTracks().forEach((t) => t.stop()); } };
+  open.add(cam);
+  if (g !== gen) cam.stop();
+  else await video.play();
+  return cam;
 }
 
 // mirrored, normalised points; null when not visible

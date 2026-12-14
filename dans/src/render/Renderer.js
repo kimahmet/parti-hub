@@ -12,7 +12,7 @@
 // scales it to the window and the screen's pixel density. Clickable areas
 // are recorded while drawing (`buttons`) so the mouse works too.
 // ---------------------------------------------------------------------------
-import { VIEW_W, VIEW_H, PLAYERS, AVATARS, FONT, GAME_TITLE, STUDIO, JUDGE, KEYS } from '../config.js';
+import { VIEW_W, VIEW_H, PLAYERS, AVATARS, FONT, GAME_TITLE, JUDGE, KEYS } from '../config.js';
 import { POSES, poseDirs, blendPoses, BONES } from '../dance/poses.js';
 import { Stage, hexA } from './Stage.js';
 import { Particles } from './Particles.js';
@@ -82,7 +82,7 @@ export class Renderer {
     this.popups.push({ seat: ev.seat, text: r.name === 'PERFECT' ? 'PERFECT!' : r.name, color: r.color, age: 0, gold: ev.gold && r.points > 0 });
     if (r.name === 'PERFECT') this.fx.burst(x, 300, ev.gold ? 70 : 28, { speed: 380 });
     else if (r.name === 'GOOD') this.fx.burst(x, 300, 10, { colors: [r.color, '#ffffff'], speed: 250 });
-    if (ev.gold && r.points > 0) this.fx.burst(x, 260, 50, { colors: ['#ffd23f', '#fff27a', '#ffffff'], speed: 460, up: 300 });
+    if (ev.gold && r.points > 0) this.fx.burst(x, 260, 50, { colors: ['#ffd23f', '#ffcc00', '#ffffff'], speed: 460, up: 300 });
   }
 
   clearEffects() {
@@ -116,7 +116,7 @@ export class Renderer {
     const ctx = this.ctx;
     ctx.save();
     ctx.globalAlpha *= alpha;
-    ctx.font = ui ? `bold ${size}px ${UI}` : `${size}px ${FONT}`;
+    ctx.font = ui ? `bold ${size}px ${UI}` : `800 ${Math.round(size * 1.3)}px ${FONT}`;
     ctx.textAlign = align;
     if (shadow) {
       ctx.fillStyle = shadow;
@@ -149,12 +149,12 @@ export class Renderer {
   title(s, y, size) {
     const ctx = this.ctx;
     ctx.save();
-    ctx.font = `${size}px ${FONT}`;
+    ctx.font = `800 ${Math.round(size * 1.3)}px ${FONT}`;
     ctx.textAlign = 'center';
     const w = ctx.measureText(s).width;
     const g = ctx.createLinearGradient(VIEW_W / 2 - w / 2, 0, VIEW_W / 2 + w / 2, 0);
-    ['#ff4fd8', '#fff27a', '#36e0ff'].forEach((c, i) => g.addColorStop(i / 2, c));
-    ctx.fillStyle = '#3a0a52';
+    ['#7b61ff', '#ffcc00', '#0a84ff'].forEach((c, i) => g.addColorStop(i / 2, c));
+    ctx.fillStyle = '#1c1830';
     ctx.fillText(s, VIEW_W / 2 + size * 0.1, y + size * 0.1);
     ctx.fillStyle = g;
     ctx.fillText(s, VIEW_W / 2, y);
@@ -234,12 +234,11 @@ export class Renderer {
 
     if (app.lobbyStartIn !== null) {
       const n = Math.ceil(app.lobbyStartIn);
-      this.text('ŞARKILAR', VIEW_W / 2, 320, { size: 18, color: '#fff27a' });
-      this.text(String(n), VIEW_W / 2, 400, { size: 60, color: '#fff27a', shadow: '#ff4fd8' });
+      this.text('ŞARKILAR', VIEW_W / 2, 320, { size: 18, color: '#ffcc00' });
+      this.text(String(n), VIEW_W / 2, 400, { size: 60, color: '#ffcc00', shadow: '#7b61ff' });
     }
     const cam = app.cam;
-    this.text(cam.message, VIEW_W / 2, 612, { size: 18, ui: true, color: cam.ready ? '#7cffb2' : cam.error ? '#ff9fd0' : '#bfefff' });
-    this.text(`ENTER go  ·  ESC reset  ·  M mute  ·  V camera panel  ·  ${STUDIO}`, VIEW_W / 2, 700, { size: 15, ui: true, color: 'rgba(255,255,255,0.55)' });
+    this.text(cam.message, VIEW_W / 2, 612, { size: 18, ui: true, color: cam.ready ? '#34c759' : cam.error ? '#ff9fd0' : '#bfefff' });
   }
 
   drawSeat(app, seat, i, beat) {
@@ -280,11 +279,11 @@ export class Renderer {
         this.text(`(${keyName(key)})`, ax, y0 + 268, { size: 13, ui: true, color: 'rgba(255,255,255,0.55)' });
         this.button(ax - 40, y0 + 160, 80, 120, `${act}${i}`);
       }
-      this.text('İKİ EL YUKARI = HAZIR', cx, y0 + 384, { size: 11, color: '#fff27a' });
-      this.bar(cx - 120, y0 + 396, 240, 12, seat.okProgress, '#fff27a');
+      this.text('İKİ EL YUKARI = HAZIR', cx, y0 + 384, { size: 11, color: '#ffcc00' });
+      this.bar(cx - 120, y0 + 396, 240, 12, seat.okProgress, '#ffcc00');
       this.button(cx - 120, y0 + 330, 240, 90, `ok${i}`);
     } else {
-      this.text('HAZIR!', cx, y0 + 392, { size: 20, color: '#7cffb2', shadow: '#0a3a20' });
+      this.text('HAZIR!', cx, y0 + 392, { size: 20, color: '#34c759', shadow: '#0a3a20' });
       this.text('one hand up = change dancer', cx, y0 + 410, { size: 13, ui: true, color: 'rgba(255,255,255,0.55)' });
       this.button(x0, y0 + 60, 400, 360, `unready${i}`);
     }
@@ -302,8 +301,8 @@ export class Renderer {
     const okP = Math.max(0, ...app.seats.filter((s) => s.joined).map((s) => s.okProgress));
     this.text('◀ LEFT HAND', 250, 600, { size: 14, color: '#e8dcff' });
     this.text('RIGHT HAND ▶', 1030, 600, { size: 14, color: '#e8dcff' });
-    this.text('BOTH HANDS UP = DANCE!', VIEW_W / 2, 600, { size: 16, color: '#fff27a' });
-    this.bar(VIEW_W / 2 - 160, 614, 320, 12, okP, '#fff27a');
+    this.text('BOTH HANDS UP = DANCE!', VIEW_W / 2, 600, { size: 16, color: '#ffcc00' });
+    this.bar(VIEW_W / 2 - 160, 614, 320, 12, okP, '#ffcc00');
     this.text('keys: ← → / A D choose  ·  ENTER dance  ·  ESC back', VIEW_W / 2, 700, { size: 15, ui: true, color: 'rgba(255,255,255,0.55)' });
     // the dancers who joined, small, in the bottom corners
     app.seats.forEach((s, i) => {
@@ -332,7 +331,7 @@ export class Renderer {
     this.text(c.title, cx, y0 + 46, { size: 18, color: c.coach.main, shadow: '#000' });
     this.text(DIFFICULTY[c.difficulty], cx - 40, y0 + 82, { size: 13, color: '#ffffff' });
     for (let k = 0; k < 3; k++) {
-      this.star(cx + 52 + k * 26, y0 + 76, 11, k < c.difficulty ? '#fff27a' : 'rgba(255,255,255,0.2)');
+      this.star(cx + 52 + k * 26, y0 + 76, 11, k < c.difficulty ? '#ffcc00' : 'rgba(255,255,255,0.2)');
     }
     // the coach previews the moves of this dance
     const beat = app.time * (c.bpm / 60);
@@ -383,9 +382,9 @@ export class Renderer {
       const n = Math.ceil(left);
       const f = n - left;
       const s = 70 + f * 30;
-      this.text(n === 1 ? 'DANCE!' : String(n - 1), VIEW_W / 2, 360, { size: n === 1 ? 54 : s, color: '#fff27a', shadow: '#ff4fd8', alpha: 1 - f * 0.6 });
+      this.text(n === 1 ? 'DANCE!' : String(n - 1), VIEW_W / 2, 360, { size: n === 1 ? 54 : s, color: '#ffcc00', shadow: '#7b61ff', alpha: 1 - f * 0.6 });
     } else if (t < first - S.beat * 4) {
-      this.text('GET READY!', VIEW_W / 2, 360, { size: 40, color: '#ffffff', shadow: '#ff4fd8' });
+      this.text('GET READY!', VIEW_W / 2, 360, { size: 40, color: '#ffffff', shadow: '#7b61ff' });
     }
   }
 
@@ -404,7 +403,7 @@ export class Renderer {
     const present = !!body?.present;
     // glow under the avatar = how well you follow right now
     const g = ctx.createRadialGradient(P.x, DANCE_FLOOR, 10, P.x, DANCE_FLOOR, 120);
-    const col = p.live > 0.7 ? '#7cffb2' : p.live > 0.45 ? '#fff27a' : '#ff7a9c';
+    const col = p.live > 0.7 ? '#34c759' : p.live > 0.45 ? '#ffcc00' : '#ff7a9c';
     g.addColorStop(0, hexA(col, 0.25 + p.live * 0.4));
     g.addColorStop(1, hexA(col, 0));
     ctx.fillStyle = g;
@@ -477,8 +476,8 @@ export class Renderer {
       this.text(String(p.score).padStart(6, '0'), ax, 80, { size: 26, color: '#ffffff', align, shadow: '#000' });
       if (p.combo >= 3) {
         const cx = left ? x0 + 282 : x0 + 18;
-        this.text(`x${p.combo}`, cx, 70, { size: 16, color: '#fff27a', align: left ? 'right' : 'left' });
-        this.text('COMBO', cx, 92, { size: 10, color: '#fff27a', align: left ? 'right' : 'left' });
+        this.text(`x${p.combo}`, cx, 70, { size: 16, color: '#ffcc00', align: left ? 'right' : 'left' });
+        this.text('COMBO', cx, 92, { size: 10, color: '#ffcc00', align: left ? 'right' : 'left' });
       }
     });
   }
@@ -527,7 +526,7 @@ export class Renderer {
       const stars = S.stars(p);
       for (let i = 0; i < 5; i++) {
         const on = i < stars && since > 1.5 + i * 0.3;
-        this.star(cx - 120 + i * 60, 526, 22, on ? '#fff27a' : 'rgba(255,255,255,0.15)', on ? '#ff9f1c' : null);
+        this.star(cx - 120 + i * 60, 526, 22, on ? '#ffcc00' : 'rgba(255,255,255,0.15)', on ? '#ff9500' : null);
       }
       const c = p.counts;
       this.text(`PERFECT ${c.PERFECT}  ·  GOOD ${c.GOOD}  ·  OK ${c.OK}  ·  MISS ${c.MISS}`, cx, 568, { size: 17, ui: true, color: '#e8dcff' });
@@ -535,13 +534,13 @@ export class Renderer {
     });
 
     const okP = Math.max(0, ...app.seats.filter((s) => s.joined).map((s) => s.okProgress));
-    this.panel(250, 622, 360, 64, { stroke: '#fff27a', lw: 3, r: 16 });
-    this.text('TEKRAR', 430, 650, { size: 16, color: '#fff27a' });
+    this.panel(250, 622, 360, 64, { stroke: '#ffcc00', lw: 3, r: 16 });
+    this.text('TEKRAR', 430, 650, { size: 16, color: '#ffcc00' });
     this.text('both hands up · ENTER', 430, 674, { size: 14, ui: true, color: '#e8dcff' });
-    this.bar(270, 628, 320, 6, okP, '#fff27a', 'rgba(0,0,0,0)');
+    this.bar(270, 628, 320, 6, okP, '#ffcc00', 'rgba(0,0,0,0)');
     this.button(250, 622, 360, 64, 'again');
-    this.panel(670, 622, 360, 64, { stroke: '#36e0ff', lw: 3, r: 16 });
-    this.text('BAŞKA ŞARKI', 850, 650, { size: 16, color: '#36e0ff' });
+    this.panel(670, 622, 360, 64, { stroke: '#0a84ff', lw: 3, r: 16 });
+    this.text('BAŞKA ŞARKI', 850, 650, { size: 16, color: '#0a84ff' });
     this.text('one hand up · ESC', 850, 674, { size: 14, ui: true, color: '#e8dcff' });
     this.button(670, 622, 360, 64, 'songs');
   }
@@ -550,7 +549,7 @@ export class Renderer {
     const ctx = this.ctx;
     ctx.fillStyle = 'rgba(10,2,24,0.7)';
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    this.text('DURDU', VIEW_W / 2, 330, { size: 44, color: '#fff27a', shadow: '#ff4fd8' });
+    this.text('DURDU', VIEW_W / 2, 330, { size: 44, color: '#ffcc00', shadow: '#7b61ff' });
     this.text(app.pauseReason || 'press P to continue  ·  ESC to stop', VIEW_W / 2, 390, { size: 20, ui: true });
   }
 }

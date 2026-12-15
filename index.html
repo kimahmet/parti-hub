@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Parti hub</title>
-<meta name="claude:search" content="Tek telefonla oynanan parti oyunları merkezi: Imposter, Dans (kamerayla), Kim Bu? (telefon alında, eğerek), 20 Dolar (açık artırma) ve Escape from the X (kamerada X bölgelerinden kaçma); Rage mode hepsini arka arkaya oynatır. Konular haftalık gündemden gelir, puanlar oyun içinde otomatik tutulur. Fotokopi fanzin görünümünde, kâğıt beyazı, mürekkep siyahı, domates kırmızısı ve elektrik mavisi.">
+<title>Şamata</title>
+<meta name="claude:search" content="Tek telefonla oynanan parti oyunları merkezi: Imposter, Dans (kamerayla), Kim Bu? (telefon alında, eğerek), 20 Dolar (açık artırma) ve Escape from the X (kamerada X bölgelerinden kaçma); Maraton hepsini arka arkaya oynatır. Konular haftalık gündemden gelir, puanlar oyun içinde otomatik tutulur. Fotokopi fanzin görünümünde, kâğıt beyazı, mürekkep siyahı, domates kırmızısı ve elektrik mavisi.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,7 +44,7 @@ button:disabled{opacity:.35;pointer-events:none}
 .game .meta{display:flex;flex-wrap:wrap;gap:4px;padding:4px 12px 0}
 .game .meta i{font-style:normal;font-size:12px;font-weight:700;background:rgba(0,0,0,.18);padding:3px 8px;border-radius:999px}
 .game .no{position:absolute;top:10px;left:10px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.25);display:grid;place-items:center;font-weight:800;font-size:14px;padding:0}
-.g1{background:#ff3b30}.g2{background:#0a84ff}.g3{background:#ffcc00;color:#1c1c1e}.g3 .meta i{background:rgba(0,0,0,.1)}.g4{background:#30b158}.g5{background:#af52de}.g6{background:#ff9500}.g7{background:#00a8a0}
+.g1{background:#ff3b30}.g2{background:#0a84ff}.g3{background:#ffcc00;color:#1c1c1e}.g3 .meta i{background:rgba(0,0,0,.1)}.g4{background:#30b158}.g5{background:#af52de}.g6{background:#ff9500}.g7{background:#00a8a0}.g8{background:#ff2d55}
 .rage-card{background:#1c1c1e;color:#fff;border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .rage-top{display:flex;flex-direction:column;gap:2px}
 .rage-name{font:900 30px/1 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:.02em;background:linear-gradient(90deg,#ff3b30,#ffcc00);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -76,6 +76,21 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 .ib-pts{font:800 64px/1 -apple-system,"SF Pro Display",system-ui,sans-serif;text-align:center}
 #ibGuessSl input{height:72px}#ibGuessSl input::-webkit-slider-runnable-track{height:72px;border-radius:18px}#ibGuessSl input::-moz-range-track{height:72px;border-radius:18px}
 #ibGuessSl input::-webkit-slider-thumb{width:14px;height:88px;margin-top:-8px;border-radius:7px;background:#1c1c1e;box-shadow:0 0 0 3px #fff}#ibGuessSl input::-moz-range-thumb{width:14px;height:88px;border-radius:7px;background:#1c1c1e;box-shadow:0 0 0 3px #fff}
+#menu{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,calc(50vw - 264px)) 40px}
+.menu-in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.list{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.qrow{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 16px;border-radius:0;background:none;backdrop-filter:none;box-shadow:none;color:var(--ink);text-align:left;position:relative}
+.qrow+.qrow::before{content:"";position:absolute;top:0;left:74px;right:0;border-top:.5px solid var(--sep)}
+.qi{flex:0 0 44px;height:44px;border-radius:11px;overflow:hidden;display:grid;place-items:center}.qi svg{width:44px;height:44px}
+.qrow span:nth-child(2){flex:1;display:flex;flex-direction:column}.qrow small{font-weight:400;font-size:14px;color:var(--mute)}.qrow>i{font-style:normal;font-size:22px;color:var(--mute)}
+#gear{position:fixed;z-index:12;top:max(10px,env(safe-area-inset-top));right:12px;width:44px;min-height:44px;padding:0;display:grid;place-items:center}
+#gear[hidden],body:has(#xLayer:not([hidden]),#ytLayer:not([hidden]),#dansFrame:not([hidden])) #gear{display:none} /* camera layers have their own × */
+.ask{display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:18px;padding:14px 16px}.ask .row{display:flex;gap:10px}.ask .row button{flex:1}.ask[hidden]{display:none}
+#kcPad{position:fixed;inset:0;z-index:5;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+#kcMsg{position:absolute;left:0;right:0;top:14%;margin:0;text-align:center;color:var(--ink);font-weight:700;font-size:22px;padding:0 24px;pointer-events:none}
+.kc{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:6px solid var(--tint);background:color-mix(in srgb,var(--tint) 14%,transparent);box-sizing:border-box;pointer-events:none;transition:opacity .4s,transform .4s}
+.kc.blink{animation:kcb .3s steps(1) infinite}@keyframes kcb{50%{opacity:.15}}
+.kc.out{opacity:0;transform:scale(.3)}.kc.win{transform:scale(1.5);background:var(--tint);box-shadow:0 10px 30px color-mix(in srgb,var(--tint) 40%,transparent)}
 .back{align-self:flex-start;min-height:36px;padding:0 14px;font-size:15px}
 .handoff{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px}
 .who{font:800 clamp(48px,15vw,84px)/1 -apple-system,"SF Pro Display",system-ui,sans-serif;overflow-wrap:anywhere;letter-spacing:-.03em}
@@ -157,38 +172,34 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 
 <section class="screen on" id="home">
   <span class="tag" id="packTag"></span>
-  <h1>Parti <em>hub</em></h1>
+  <h1><em>Şamata</em></h1>
   <div class="rage-card">
-    <div class="rage-top"><span class="rage-name">RAGE MODE</span><span class="rage-sub" id="rageSub"></span></div>
+    <div class="rage-top"><span class="rage-name">MARATON</span><span class="rage-sub" id="rageSub"></span></div>
     <ol class="rage-seq" id="rageSeq"></ol>
     <button class="rage" id="rageBtn">Hepsini oyna</button>
   </div>
   <h2 id="gamesT"></h2>
   <div class="grid" id="games"></div>
-  <button id="setBtn" data-go="settings">Ayarlar</button>
+  <h2>Hızlı oyunlar</h2>
+  <div class="list" id="quick"></div>
+  <button id="setBtn">Ayarlar</button>
   <p class="foot" id="packNote"></p>
 </section>
 
 <section class="screen" id="who">
-  <button class="back" data-go="home">← Hub</button>
+  <button class="back" data-go="home">← Menü</button>
   <span class="tag" id="whoTag"></span>
   <h1>Kim <em>oynuyor?</em></h1>
   <div class="names" id="names"></div>
   <button id="add">+ Oyuncu ekle</button>
   <button class="go" id="whoGo">Başla</button>
+  <div class="ask" id="whoAsk" hidden><b>İsimler değişti. Puanlar sıfırlansın mı?</b><div class="row"><button id="askReset">Sıfırla</button><button class="go" id="askKeep">Koru</button></div></div>
 </section>
 
-<section class="screen" id="settings">
-  <button class="back" data-go="home">← Hub</button>
-  <h1>Ayarlar</h1>
-  <h2>Puan tablosu</h2>
-  <div class="board" id="board"></div>
-  <button id="reset">Puanları sıfırla</button>
-</section>
 
 <!-- IMPOSTER -->
 <section class="screen" id="impSetup">
-  <button class="back" data-go="home">← Hub</button>
+  <button class="back" data-go="home">← Menü</button>
   <span class="tag">Imposter</span>
   <h1>Sahtekâr <em>kim?</em></h1>
   <p class="muted">Herkes aynı gizli kelimeyi görür, biri hariç. Sırayla kelimeye dair tek şey söyleyin, sonra oylayın.</p>
@@ -220,7 +231,7 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 
 <!-- KIM BU -->
 <section class="screen" id="kbSetup">
-  <button class="back" data-go="home">← Hub</button>
+  <button class="back" data-go="home">← Menü</button>
   <span class="tag b">Kim Bu?</span>
   <h1>Alnındaki <em>kim?</em></h1>
   <p class="muted">Telefonu yan çevir, alnına koy. Bildin: öne eğ. Pas: arkaya eğ.</p>
@@ -235,7 +246,7 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 
 <!-- 20 DOLAR -->
 <section class="screen" id="bkSetup">
-  <button class="back" data-go="home">← Hub</button>
+  <button class="back" data-go="home">← Menü</button>
   <span class="tag">Ben Kimim?</span>
   <h1>Ben <em>kimim?</em></h1>
   <p class="muted">Herkesin gizli bir kartı var, kendi kartını sadece sen bilmiyorsun. Sıran gelince kendinle ilgili tek bir evet/hayır sorusu sor.</p>
@@ -262,7 +273,7 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
   <button id="bkEnd">Bitir</button>
 </section>
 <section class="screen" id="tdSetup">
-  <button class="back" data-go="home">← Hub</button>
+  <button class="back" data-go="home">← Menü</button>
   <span class="tag" style="background:var(--yel);color:#121110">20 Dolar</span>
   <h1>20 dolarla <em>kadro kur</em></h1>
   <p class="muted">Herkesin 20 $'ı var. Konudan isimler tek tek açık artırmaya çıkar, en yüksek teklifi veren alır. Herkese 5 isim düşer. Sonunda kadroları birlikte 1–10 puanlarsınız.</p>
@@ -295,7 +306,7 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 </section>
 
 <section class="screen" id="dansSetup">
-  <button class="back" data-go="home">← Hub</button>
+  <button class="back" data-go="home">← Menü</button>
   <span class="tag b">Dans</span>
   <h1>Sol<br><em id="dansL"></em></h1>
   <h1>Sağ<br><em id="dansR"></em></h1>
@@ -309,7 +320,7 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
   <p class="foot" id="ytErr"></p>
 </section>
 <section class="screen" id="xSetup">
-  <button class="back" data-go="home">← Hub</button>
+  <button class="back" data-go="home">← Menü</button>
   <span class="tag">Escape from the X</span>
   <h1>X'te <em>kalma</em></h1>
   <p class="muted">Telefonu yasla, ekran size baksın. Soldan sağa isim sırasıyla dizilin.</p>
@@ -317,31 +328,14 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
   <p class="foot" id="xErr"></p>
 </section>
 <!-- İBRE -->
-<section class="screen" id="ibSetup">
-  <button class="back" data-go="home">← Hub</button>
-  <span class="tag">İbre</span>
-  <h1>İbre <em>nerede?</em></h1>
-  <p class="muted">İki uç var, aradaki gizli noktayı sadece ipucu veren görür. Tek bir ipucu söyler, eşi ibreyi o noktaya getirmeye çalışır. Yaklaştıkça ikisi de puan alır. Herkes sırayla bir kez ipucu verir.</p>
-  <button class="go" id="ibStart">Başla</button>
-</section>
-<section class="screen" id="ibPass">
-  <span class="tag" id="ibRound"></span>
-  <div class="handoff">
-    <span class="tag b" id="ibPassTag"></span>
-    <div class="pass-anim" aria-hidden="true"><div class="phone"></div></div>
-    <div class="who" id="ibPassName"></div>
-    <p class="muted" id="ibPassHint"></p>
-  </div>
-  <button class="go" id="ibPassOk"></button>
-</section>
 <section class="screen" id="ibPeek">
-  <span class="tag">Sadece sen bak</span>
+  <span class="tag" id="ibRound"></span>
   <div class="handoff">
     <div class="ib-ends" style="width:100%" id="ibEnds1"></div>
     <div class="ib-bar" style="width:100%" id="ibBar1"></div>
     <p class="muted" id="ibPeekHint"></p>
   </div>
-  <button class="go" id="ibHide"></button>
+  <button class="go" id="ibHide">Gizle, telefonu ver</button>
 </section>
 <section class="screen" id="ibGuess">
   <span class="tag" id="ibGuessTag"></span>
@@ -360,9 +354,10 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
     <div class="ib-pts" id="ibPts"></div>
     <p class="muted" id="ibRevNote"></p>
   </div>
-  <button class="go" id="ibNext"></button>
+  <button class="go" id="ibNext">Sıradaki tur</button>
 </section>
 
+<section class="screen" id="kc"><div id="kcPad"><p id="kcMsg"></p></div></section>
 <section class="screen" id="lead">
   <span class="tag" id="leadTag">Lider tablosu</span>
   <div class="board big-board" id="leadBoard"></div>
@@ -370,9 +365,19 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
   <button class="go" id="leadNext"></button>
   <h2 id="leadMoreT">Başka oyun</h2>
   <div class="grid" id="leadMore"></div>
-  <button id="leadHome" data-go="home">Hub</button>
+  <button id="leadHome" data-go="home">Ana menü</button>
 </section>
 </main>
+<div id="menu" hidden><div class="menu-in">
+  <h1>Ayarlar</h1>
+  <button class="go" id="menuBack">Devam et</button>
+  <button id="menuHome">Ana menüye dön</button>
+  <button class="go" id="menuClose">Kapat</button>
+  <h2>Puan tablosu</h2>
+  <div class="board" id="board"></div>
+  <button id="reset">Puanları sıfırla</button>
+</div></div>
+<button id="gear" aria-label="Ayarlar" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button>
 <div id="ytLayer" hidden><div id="ytBox"></div><canvas id="ytCam"></canvas><div id="ytScore"></div><p id="ytStatus"></p><button class="go" id="ytGo" hidden>Başla</button><button id="ytQuit" aria-label="Çık">×</button></div>
 <iframe id="dansFrame" allow="camera;autoplay;fullscreen" hidden></iframe><button id="dansQuit" aria-label="Çık" hidden>×</button>
 <div id="xLayer" hidden><canvas id="xCanvas"></canvas><p id="xStatus"></p><div id="xRot"><i></i>Telefonu yan çevir</div><button id="xQuit" aria-label="Çık">×</button></div>
@@ -386,7 +391,7 @@ const rnd=n=>{try{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{c
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const go=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='settings')renderBoard();if(id==='kbSetup')renderKb();if(id==='tdSetup')renderTopics();if(id==='xSetup')loadCam().then(m=>m.landmarker(6)).catch(()=>{})/* warm up body tracking while people read the rules */};
+const go=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);$('gear').hidden=id==='home';if(id!=='home'&&!history.state?.in)history.pushState({in:1},'');if(id==='kbSetup')renderKb();if(id==='tdSetup')renderTopics();if(id==='xSetup')loadCam().then(m=>m.landmarker(6)).catch(()=>{})/* warm up body tracking while people read the rules */};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 
 // players + night score
@@ -408,8 +413,11 @@ $('names').addEventListener('click',e=>{const x=e.target.dataset.x;if(x!=null&&p
 $('add').onclick=()=>{if(players.length<12){players.push('Oyuncu '+(players.length+1));saveP();renderNames()}};
 // tapping a game first shows the last line-up, ready to play or edit
 let whoNext=null;
-function pickPlayers(label,next){whoNext=next;$('whoTag').textContent=label;renderNames();go('who')}
-$('whoGo').onclick=()=>{players=players.map(p=>p.trim()).filter((p,i,a)=>p||a.length<=3);saveP();whoNext()};
+let whoWas='';
+function pickPlayers(label,next){whoNext=next;whoWas=names().join('\n');$('whoTag').textContent=label;$('whoAsk').hidden=true;$('whoGo').hidden=false;renderNames();go('who')}
+$('whoGo').onclick=()=>{players=players.map(p=>p.trim()).filter((p,i,a)=>p||a.length<=3);saveP();
+  if(names().join('\n')!==whoWas&&Object.values(score).some(v=>v>0)){renderNames();$('whoGo').hidden=true;$('whoAsk').hidden=false;return}whoNext()};
+$('askReset').onclick=()=>{score={};saveS();whoNext()};$('askKeep').onclick=()=>whoNext();
 $('keep').checked=keep;$('keep').onchange=e=>{keep=e.target.checked;store('hub-keep',keep);fresh=!keep&&!rage};
 $('reset').onclick=e=>{const b=e.currentTarget;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Emin misin? Tekrar dokun';return}b.dataset.s='';b.textContent='Puanları sıfırla';score={};saveS();renderBoard()};
 $('packTag').textContent=PACK.week+' gündem paketi';$('packNote').textContent=PACK.note;
@@ -529,25 +537,29 @@ let IB=null;
 const ibPts=d=>{for(const[w,p]of IBZ)if(d<=w)return p;return 0};
 const ibEnds=(id,c)=>$(id).innerHTML=`<span>← ${esc(c[0])}</span><span>${esc(c[1])} →</span>`;
 const ibZones=t=>IBZ.slice().reverse().map(([w])=>`<i style="left:${t}%;width:${2*w}%"></i>`).join('')+[[-13.5,2],[-7,3],[0,4],[7,3],[13.5,2]].map(([x,p])=>`<em style="left:${t+x}%">${p}</em>`).join('');
-function ibBegin(){const ns=names();IB={ns,r:0,deck:shuffle(PACK.ib.slice())};ibRound()}
-function ibRound(){if(IB.r>=IB.ns.length)return done('ib');
-  const n=IB.ns.length;IB.giver=IB.ns[IB.r];IB.guesser=IB.ns[(IB.r+1)%n];IB.card=IB.deck[IB.r%IB.deck.length];IB.t=15+rnd(71);IB.stage='peek';
-  $('ibRound').textContent=`Tur ${IB.r+1}/${n}`;$('ibPassTag').textContent='İpucu veren';$('ibPassName').textContent=IB.giver;
-  $('ibPassHint').textContent='Gizli noktayı sadece o görsün.';$('ibPassOk').textContent=`Ben ${IB.giver}, göster`;go('ibPass')}
-$('ibPassOk').onclick=()=>{if(IB.stage==='peek'){ibEnds('ibEnds1',IB.card);$('ibBar1').innerHTML=ibZones(IB.t);
-    $('ibPeekHint').textContent=`Bir ipucu söyle: ${IB.card[0]} ile ${IB.card[1]} arasında tam bu noktaya düşen bir şey. Sonra telefonu ver: ${IB.guesser}.`;
-    $('ibHide').textContent=`Gizle, telefonu ver: ${IB.guesser}`;go('ibPeek')}
-  else{ibEnds('ibEnds2',IB.card);$('ibDial').value=50;$('ibGuessTag').textContent=`İpucu veren: ${IB.giver}`;go('ibGuess')}};
-$('ibHide').onclick=()=>{IB.stage='guess';$('ibPassTag').textContent='Tahmin eden';$('ibPassName').textContent=IB.guesser;
-  $('ibPassHint').textContent=`${IB.giver} ipucunu söylesin.`;$('ibPassOk').textContent=`Ben ${IB.guesser}, hazırım`;go('ibPass')};
+function ibRound(){const r=(IB?.r||0)+1,deck=IB?.deck?.length?IB.deck:shuffle(PACK.ib.slice());IB={r,deck,card:deck.pop(),t:15+rnd(71)};
+  $('ibRound').textContent=`Tur ${r} · sadece ipucu veren baksın`;ibEnds('ibEnds1',IB.card);$('ibBar1').innerHTML=ibZones(IB.t);
+  $('ibPeekHint').textContent=`${IB.card[0]} ile ${IB.card[1]} arasında tam bu noktaya düşen tek bir ipucu söyle.`;go('ibPeek')}
+$('ibHide').onclick=()=>{ibEnds('ibEnds2',IB.card);$('ibDial').value=50;$('ibGuessTag').textContent=`Tur ${IB.r}`;go('ibGuess')};
 $('ibLock').onclick=()=>{const g=+$('ibDial').value,p=ibPts(Math.abs(g-IB.t));
-  if(p){addPts(IB.giver,p);if(IB.guesser!==IB.giver)addPts(IB.guesser,p)}
   ibEnds('ibEnds3',IB.card);$('ibBar3').innerHTML=ibZones(IB.t)+`<i class="ib-g" style="left:${g}%"></i>`;
-  $('ibPts').textContent=p?'+'+p:'0';$('ibRevTag').textContent=`${IB.giver} → ${IB.guesser}`;
-  $('ibRevNote').textContent=p===4?'Tam isabet!':p?`İkiniz de ${p} puan`:'Bu sefer olmadı.';
-  IB.r++;$('ibNext').textContent=IB.r>=IB.ns.length?'Sonuçlar':'Sıradaki tur';go('ibReveal')};
+  $('ibPts').textContent=p;$('ibRevTag').textContent=`Tur ${IB.r}`;$('ibRevNote').textContent=p===4?'Tam isabet!':p?'Yakın!':'Bu sefer olmadı.';go('ibReveal')};
 $('ibNext').onclick=ibRound;
-$('ibStart').onclick=ibBegin;
+// ---- Kibrit Çek: everyone holds a finger on the screen, all blink, one stays lit
+let KC={p:new Map(),t:null,st:'wait',c:0};
+const kcMsg=t=>$('kcMsg').textContent=t;
+function kcStart(){clearTimeout(KC.t);$('kcPad').querySelectorAll('.kc').forEach(e=>e.remove());KC={p:new Map(),t:null,st:'wait',c:0};kcMsg('Herkes bir parmağını koysun');go('kc')}
+function kcArm(){clearTimeout(KC.t);KC.st='wait';KC.p.forEach(o=>o.classList.remove('blink'));
+  if(KC.p.size<2)return kcMsg('Herkes bir parmağını koysun');kcMsg('Kaldırmayın…');
+  KC.t=setTimeout(()=>{KC.st='blink';KC.p.forEach(o=>o.classList.add('blink'));kcMsg('');
+    KC.t=setTimeout(()=>{const ids=[...KC.p.keys()],w=ids[rnd(ids.length)];KC.st='done';
+      KC.p.forEach((o,id)=>{o.classList.remove('blink');o.classList.add(id===w?'win':'out')});kcMsg('Kibrit sende!');try{navigator.vibrate?.(200)}catch(e){}},2200)},1200)}
+const kcPad=$('kcPad');
+kcPad.addEventListener('pointerdown',e=>{e.preventDefault();if(KC.st==='done'){if(KC.p.size)return;kcStart()}
+  const o=document.createElement('i');o.className='kc';o.style.left=e.clientX+'px';o.style.top=e.clientY+'px';kcPad.append(o);KC.p.set(e.pointerId,o);kcArm()});
+kcPad.addEventListener('pointermove',e=>{const o=KC.p.get(e.pointerId);if(o){o.style.left=e.clientX+'px';o.style.top=e.clientY+'px'}});
+const kcUp=e=>{const o=KC.p.get(e.pointerId);if(!o)return;KC.p.delete(e.pointerId);if(KC.st==='done')return;o.remove();kcArm()};
+['pointerup','pointercancel'].forEach(t=>kcPad.addEventListener(t,kcUp));kcPad.addEventListener('contextmenu',e=>e.preventDefault());
 
 const GAMES=[
  {id:'imp',name:'Imposter',desc:'Herkes kelimeyi bilir, biri hariç.',meta:['3–12 kişi','Elden ele'],cls:'g1',start:()=>go('impSetup'),rage:impRound},
@@ -555,7 +567,8 @@ const GAMES=[
  {id:'kb',name:'Kim Bu?',desc:'Telefon alnında, diğerleri anlatır.',meta:['Sırayla','Eğ'],cls:'g3',start:()=>go('kbSetup'),rage:()=>go('kbSetup')},
  {id:'bk',name:'Ben Kimim?',desc:'Sırayla soru sor, kendi kartını bul.',meta:['Sırayla','Chill'],cls:'g6',chill:true,start:()=>go('bkSetup'),rage:bkBegin},
  {id:'td',name:'20 Dolar',desc:'20 $ ile açık artırma, en iyi kadro.',meta:['Herkes','Oylama'],cls:'g4',start:()=>go('tdSetup'),rage:()=>{const k=Object.keys(PACK.td);topic=k[rnd(k.length)];tdBegin()}},
- {id:'ib',name:'İbre',desc:'İpucu ver, ibreyi doğru yere getirsinler.',meta:['Sırayla 2 kişi','Tahmin'],cls:'g7',chill:true,start:()=>go('ibSetup'),rage:ibBegin},
+ {id:'ib',name:'İbre',desc:'İpucu ver, ibreyi doğru yere getirsinler.',meta:['2+ kişi','Hızlı'],cls:'g7',chill:true,free:true,start:()=>{IB=null;ibRound()}},
+ {id:'kc',name:'Kibrit Çek',desc:'Herkes parmağını koyar, biri seçilir.',meta:['2+ kişi','Parmak'],cls:'g8',chill:true,free:true,start:kcStart},
  {id:'x',name:'Escape from the X',desc:'Süre bitince X\'in içinde olma.',meta:['Herkes','Kamera'],cls:'g5',start:()=>go('xSetup'),rage:()=>go('xSetup')}
 ];
 const RAGE=()=>GAMES.filter(g=>!g.chill);
@@ -569,29 +582,32 @@ const FIG={
 };
 function fig(k){const f=FIG[k],u=f.up||0,st=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${f.x||''}<g transform="translate(0 ${u})">${f.legs.map(d=>st(d,'#2b2d42',8)).join('')}${f.arms.map(d=>st(d,'#7b61ff',6)).join('')}<path d="M40 40 Q50 34 60 40 L58 68 Q50 72 42 68Z" fill="${f.shirt}"/><circle cx="50" cy="24" r="8" fill="#7b61ff"/><path d="M42 21 Q50 12 58 21" fill="none" stroke="#1c1c1e" stroke-width="4"/></g></svg>`}
-const SC={bk:[['bk',-18,1],['kb2',30,.8,1]],imp:[['imp',0,1],['kb2',-34,.8],['kb2',34,.8,1]],dans:[['dans',-22,1],['dans',22,1,1]],kb:[['kb',-14,1],['td2',34,.8,1]],td:[['td',-26,1],['td',26,.9,1]],x:[['x',-10,1],['run',34,.8,1]],ib:[['ib',-16,1],['kb2',32,.8,1]]};
+const SC={bk:[['bk',-18,1],['kb2',30,.8,1]],imp:[['imp',0,1],['kb2',-34,.8],['kb2',34,.8,1]],dans:[['dans',-22,1],['dans',22,1,1]],kb:[['kb',-14,1],['td2',34,.8,1]],td:[['td',-26,1],['td',26,.9,1]],x:[['x',-10,1],['run',34,.8,1]],ib:[['ib',-16,1],['kb2',32,.8,1]],kc:[['kc',-14,1],['td2',32,.8,1]]};
 FIG.ib={shirt:'#00a8a0',arms:['M42 44 L34 56','M58 44 C66 40 70 32 68 24'],legs:['M47 66 L45 92','M53 66 L56 92'],x:'<path d="M58 22 A22 22 0 0 1 98 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><line x1="78" y1="22" x2="88" y2="8" stroke="#1c1c1e" stroke-width="3.5" stroke-linecap="round"/><circle cx="78" cy="22" r="3.5" fill="#1c1c1e"/>'};
 FIG.bk={shirt:'#ff9500',arms:['M42 44 C34 40 36 30 44 30','M58 44 L66 58'],legs:['M47 66 L45 92','M53 66 L56 92'],x:'<rect x="40" y="7" width="20" height="11" rx="2" fill="#fff" stroke="#1c1c1e" stroke-width="1.5"/><circle cx="76" cy="14" r="9" fill="#fff"/><circle cx="66" cy="24" r="3" fill="#fff"/><text x="76" y="18" font-size="12" text-anchor="middle" font-weight="800" fill="#1c1c1e">?</text>'};
+FIG.kc={shirt:'#ff2d55',arms:['M42 44 L34 58','M58 44 L66 32 L68 22'],legs:['M47 66 L45 92','M53 66 L56 92'],x:'<line x1="68" y1="26" x2="68" y2="13" stroke="#f5deb3" stroke-width="3.5" stroke-linecap="round"/><circle cx="68" cy="13" r="4" fill="#ff3b30"/><path d="M68 1 Q75 6 68 9 Q61 6 68 1Z" fill="#ff9500"/>'};
 FIG.kb2={shirt:'#ffd166',arms:['M42 44 L35 60','M58 44 L65 60'],legs:['M47 66 L45 92','M53 66 L56 92']};
 FIG.td2={shirt:'#06d6a0',arms:['M42 44 L34 58','M58 44 L74 36'],legs:['M47 66 L45 92','M53 66 L56 92']};
 FIG.run={shirt:'#ef476f',arms:['M42 44 L30 50','M58 44 L70 36'],legs:['M47 66 L36 84','M53 66 L66 88']};
 const inner=k=>fig(k).replace(/^<svg[^>]*>|<\/svg>$/g,'');
 const scene=id=>`<svg viewBox="0 0 160 100" aria-hidden="true">${SC[id].map(([k,dx,sc,flip])=>`<g transform="translate(${80+dx} 100) scale(${flip?-sc:sc} ${sc}) translate(-50 -100)">${inner(k)}</g>`).join('')}</svg>`;
-const card=(g,i)=>`<button class="game ${g.cls}" data-g="${g.id}">${scene(g.id)}<em class="no">${GAMES.indexOf(g)+1}</em><b>${esc(g.name)}</b><span>${esc(g.desc)}</span><div class="meta">${g.meta.map(m=>`<i>${esc(m)}</i>`).join('')}</div></button>`;
-$('gamesT').textContent=`${GAMES.length} oyun`;
+const card=(g,i)=>`<button class="game ${g.cls}" data-g="${g.id}">${scene(g.id)}<em class="no">${i+1}</em><b>${esc(g.name)}</b><span>${esc(g.desc)}</span><div class="meta">${g.meta.map(m=>`<i>${esc(m)}</i>`).join('')}</div></button>`;
+const MAIN=GAMES.filter(g=>!g.free);
+$('gamesT').textContent=`${MAIN.length} oyun`;
 $('rageSub').textContent=`${RAGE().length} oyun arka arkaya. Puanlar birikir, her oyundan sonra lider tablosu.`;
 const COL={g6:'#ff9500',g1:'#ff3b30',g2:'#0a84ff',g3:'#ffcc00',g4:'#30b158',g5:'#af52de'};
 $('rageSeq').innerHTML=RAGE().map(g=>`<li style="background:${COL[g.cls]};color:${g.cls==='g3'?'#1c1c1e':'#fff'}">${esc(g.name.replace('Escape from the X','X'))}</li>`).join('');
-$('games').innerHTML=GAMES.map(card).join('');
-for(const el of [$('games'),$('leadMore')])el.addEventListener('click',e=>{const id=e.target.closest('[data-g]')?.dataset.g;if(id){rage=false;last=id;const g=GAMES.find(g=>g.id===id);pickPlayers(g.name,()=>{fresh=fresh||!keep;g.start()})}});
+$('games').innerHTML=MAIN.map(card).join('');
+$('quick').innerHTML=GAMES.filter(g=>g.free).map(g=>`<button class="qrow" data-g="${g.id}"><span class="qi ${g.cls}">${fig(g.id)}</span><span><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></span><i aria-hidden="true">›</i></button>`).join('');
+for(const el of [$('games'),$('quick'),$('leadMore')])el.addEventListener('click',e=>{const id=e.target.closest('[data-g]')?.dataset.g;if(id){rage=false;last=id;const g=GAMES.find(g=>g.id===id);if(g.free)return g.start();pickPlayers(g.name,()=>{fresh=fresh||!keep;g.start()})}});
 let rage=false,last=null,leadT=null;
-$('rageBtn').onclick=()=>pickPlayers('Rage mode',()=>{rage=true;fresh=!keep;RAGE()[0].rage()});
+$('rageBtn').onclick=()=>pickPlayers('Maraton',()=>{rage=true;fresh=!keep;RAGE()[0].rage()});
 function done(id){last=id;clearInterval(leadT);if(fresh){fresh=false;score={};saveS()} // keep off and nobody scored: show zeros
   const ns=names(),max=Math.max(1,...ns.map(n=>score[n]||0));
   $('leadBoard').innerHTML=ns.map(n=>[n,score[n]||0]).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(2,v/max*100)}%"></i><b>${v}<small class="gain">${gain[n]?'+'+gain[n]:''}</small></b></div>`).join('');gain={};
   const i=GAMES.findIndex(g=>g.id===id),R=RAGE(),nx=R[(R.findIndex(g=>g.id===id)+1)%R.length];
   $('leadTag').textContent=GAMES[i].name+' bitti';$('leadHome').hidden=rage;$('leadMore').hidden=$('leadMoreT').hidden=rage;
-  $('leadMore').innerHTML=GAMES.filter(g=>g.id!==id).map(card).join('');
+  $('leadMore').innerHTML=MAIN.filter(g=>g.id!==id).map(card).join('');
   if(rage){let c=8;const lab=()=>$('leadNext').textContent=`Sıradaki: ${nx.name} (${c})`;lab();
     leadT=setInterval(()=>{c--;lab();if(c<=0){clearInterval(leadT);nx.rage()}},1000);$('leadNext').onclick=()=>{clearInterval(leadT);nx.rage()}}
   else{$('leadNext').textContent='Tekrar';$('leadNext').onclick=()=>GAMES[i].rage()}
@@ -646,6 +662,13 @@ if(DEV){
     const v={};names().forEach(n=>v[n]=rnd(10));placePts(v);done(id)});
 }
 
+const menu=on=>{if(on)renderBoard();$('menu').hidden=!on;const home=$('home').classList.contains('on');$('menuBack').hidden=$('menuHome').hidden=home;$('menuClose').hidden=!home;$('gear').hidden=on||home};
+$('gear').onclick=$('setBtn').onclick=()=>menu(1);
+$('menuBack').onclick=$('menuClose').onclick=()=>menu(0);
+$('menuHome').onclick=async()=>{menu(0);rage=false;clearInterval(leadT);if($('kbPlay').classList.contains('on')){clearInterval(kbT);kbCur=null;$('kbPlay').classList.remove('on')}
+  dansClose();const cam=!$('xLayer').hidden||!$('ytLayer').hidden;$('xLayer').hidden=$('ytLayer').hidden=true;$('ytBox').replaceChildren();go('home');if(cam){xLock(0);(await loadCam()).quit()}};
+// phone back button: in a game it opens this menu instead of leaving the app; on the home screen it leaves as usual
+addEventListener('popstate',()=>{if($('home').classList.contains('on')&&$('menu').hidden)return;history.pushState({in:1},'');menu($('menu').hidden)});
 renderNames();renderBoard();
 }
 </script>

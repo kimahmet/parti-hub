@@ -67,6 +67,7 @@ button:disabled{opacity:.35;pointer-events:none}
 .bar b{text-align:right;font-variant-numeric:tabular-nums}
 hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 .foot{font-size:13px;color:var(--mute)}
+.keep{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute);padding:4px 2px}.keep input{width:22px;height:22px;accent-color:var(--tint)}
 .back{align-self:flex-start;min-height:36px;padding:0 14px;font-size:15px}
 .handoff{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px}
 .who{font:800 clamp(48px,15vw,84px)/1 -apple-system,"SF Pro Display",system-ui,sans-serif;overflow-wrap:anywhere;letter-spacing:-.03em}
@@ -156,14 +157,25 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
   </div>
   <h2 id="gamesT"></h2>
   <div class="grid" id="games"></div>
-  <h2>Oyuncular</h2>
+  <button id="setBtn" data-go="settings">Ayarlar</button>
+  <p class="foot" id="packNote"></p>
+</section>
+
+<section class="screen" id="who">
+  <button class="back" data-go="home">← Hub</button>
+  <span class="tag" id="whoTag"></span>
+  <h1>Kim <em>oynuyor?</em></h1>
   <div class="names" id="names"></div>
   <button id="add">+ Oyuncu ekle</button>
-  <hr>
-  <h2>Gecenin puanı</h2>
+  <button class="go" id="whoGo">Başla</button>
+</section>
+
+<section class="screen" id="settings">
+  <button class="back" data-go="home">← Hub</button>
+  <h1>Ayarlar</h1>
+  <h2>Puan tablosu</h2>
   <div class="board" id="board"></div>
-    <button id="reset">Puanları sıfırla</button>
-  <p class="foot" id="packNote"></p>
+  <button id="reset">Puanları sıfırla</button>
 </section>
 
 <!-- IMPOSTER -->
@@ -299,6 +311,7 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 <section class="screen" id="lead">
   <span class="tag" id="leadTag">Lider tablosu</span>
   <div class="board big-board" id="leadBoard"></div>
+  <label class="keep" id="keepRow"><input type="checkbox" id="keep"> Puanları sonraki oyunlara da taşı</label>
   <button class="go" id="leadNext"></button>
   <h2 id="leadMoreT">Başka oyun</h2>
   <div class="grid" id="leadMore"></div>
@@ -318,7 +331,7 @@ const rnd=n=>{try{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{c
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const go=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='home')renderBoard();if(id==='kbSetup')renderKb();if(id==='tdSetup')renderTopics()};
+const go=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='settings')renderBoard();if(id==='kbSetup')renderKb();if(id==='tdSetup')renderTopics()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 
 // players + night score
@@ -327,17 +340,22 @@ if(!Array.isArray(players)||players.length<3)players=["Oyuncu 1","Oyuncu 2","Oyu
 let score=load('hub-s',{});
 const saveP=()=>store('hub-p',players),saveS=()=>store('hub-s',score);
 const names=()=>players.map((p,i)=>p.trim()||('Oyuncu '+(i+1)));
-let gain={};
-const addPts=(n,p)=>{score[n]=(score[n]||0)+p;gain[n]=(gain[n]||0)+p;saveS()};
+let gain={},keep=load('hub-keep',true),fresh=false;
+const addPts=(n,p)=>{if(fresh){fresh=false;score={}}score[n]=(score[n]||0)+p;gain[n]=(gain[n]||0)+p;saveS()};
 // 3-2-1 by value, ties share the place
 function placePts(vals){const ns=Object.keys(vals).sort((a,b)=>vals[b]-vals[a]);let place=0,prev=null;
   ns.forEach((n,i)=>{if(vals[n]!==prev){place=i;prev=vals[n]}const p=[3,2,1][place]||0;if(p&&vals[n]>0)addPts(n,p)})}
 function renderNames(){$('names').innerHTML=players.map((p,i)=>`<div class="nm"><input value="${esc(p)}" data-i="${i}" aria-label="Oyuncu ${i+1}" maxlength="14">${players.length>3?`<button data-x="${i}" aria-label="Sil">×</button>`:''}</div>`).join('')}
 function renderBoard(){const ns=names(),max=Math.max(1,...ns.map(n=>score[n]||0));
   $('board').innerHTML=ns.map(n=>[n,score[n]||0]).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(2,v/max*100)}%"></i><b>${v}</b></div>`).join('')}
-$('names').addEventListener('input',e=>{if(e.target.dataset.i!=null){players[+e.target.dataset.i]=e.target.value;saveP();renderBoard()}});
-$('names').addEventListener('click',e=>{const x=e.target.dataset.x;if(x!=null&&players.length>3){players.splice(+x,1);saveP();renderNames();renderBoard()}});
-$('add').onclick=()=>{if(players.length<12){players.push('Oyuncu '+(players.length+1));saveP();renderNames();renderBoard()}};
+$('names').addEventListener('input',e=>{if(e.target.dataset.i!=null){players[+e.target.dataset.i]=e.target.value;saveP()}});
+$('names').addEventListener('click',e=>{const x=e.target.dataset.x;if(x!=null&&players.length>3){players.splice(+x,1);saveP();renderNames()}});
+$('add').onclick=()=>{if(players.length<12){players.push('Oyuncu '+(players.length+1));saveP();renderNames()}};
+// tapping a game first shows the last line-up, ready to play or edit
+let whoNext=null;
+function pickPlayers(label,next){whoNext=next;$('whoTag').textContent=label;renderNames();go('who')}
+$('whoGo').onclick=()=>{players=players.map(p=>p.trim()).filter((p,i,a)=>p||a.length<=3);saveP();whoNext()};
+$('keep').checked=keep;$('keep').onchange=e=>{keep=e.target.checked;store('hub-keep',keep);fresh=!keep&&!rage};
 $('reset').onclick=e=>{const b=e.currentTarget;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Emin misin? Tekrar dokun';return}b.dataset.s='';b.textContent='Puanları sıfırla';score={};saveS();renderBoard()};
 $('packTag').textContent=PACK.week+' gündem paketi';$('packNote').textContent=PACK.note;
 
@@ -482,10 +500,11 @@ $('rageSub').textContent=`${RAGE().length} oyun arka arkaya. Puanlar birikir, he
 const COL={g6:'#ff9500',g1:'#ff3b30',g2:'#0a84ff',g3:'#ffcc00',g4:'#30b158',g5:'#af52de'};
 $('rageSeq').innerHTML=RAGE().map(g=>`<li style="background:${COL[g.cls]};color:${g.cls==='g3'?'#1c1c1e':'#fff'}">${esc(g.name.replace('Escape from the X','X'))}</li>`).join('');
 $('games').innerHTML=GAMES.map(card).join('');
-for(const el of [$('games'),$('leadMore')])el.addEventListener('click',e=>{const id=e.target.closest('[data-g]')?.dataset.g;if(id){rage=false;last=id;GAMES.find(g=>g.id===id).start()}});
+for(const el of [$('games'),$('leadMore')])el.addEventListener('click',e=>{const id=e.target.closest('[data-g]')?.dataset.g;if(id){rage=false;last=id;const g=GAMES.find(g=>g.id===id);pickPlayers(g.name,()=>{fresh=fresh||!keep;g.start()})}});
 let rage=false,last=null,leadT=null;
-$('rageBtn').onclick=()=>{rage=true;RAGE()[0].rage()};
-function done(id){last=id;clearInterval(leadT);const ns=names(),max=Math.max(1,...ns.map(n=>score[n]||0));
+$('rageBtn').onclick=()=>pickPlayers('Rage mode',()=>{rage=true;fresh=!keep;RAGE()[0].rage()});
+function done(id){last=id;clearInterval(leadT);if(fresh){fresh=false;score={};saveS()} // keep off and nobody scored: show zeros
+  const ns=names(),max=Math.max(1,...ns.map(n=>score[n]||0));
   $('leadBoard').innerHTML=ns.map(n=>[n,score[n]||0]).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(2,v/max*100)}%"></i><b>${v}<small class="gain">${gain[n]?'+'+gain[n]:''}</small></b></div>`).join('');gain={};
   const i=GAMES.findIndex(g=>g.id===id),R=RAGE(),nx=R[(R.findIndex(g=>g.id===id)+1)%R.length];
   $('leadTag').textContent=GAMES[i].name+' bitti';$('leadHome').hidden=rage;$('leadMore').hidden=$('leadMoreT').hidden=rage;
@@ -493,6 +512,7 @@ function done(id){last=id;clearInterval(leadT);const ns=names(),max=Math.max(1,.
   if(rage){let c=8;const lab=()=>$('leadNext').textContent=`Sıradaki: ${nx.name} (${c})`;lab();
     leadT=setInterval(()=>{c--;lab();if(c<=0){clearInterval(leadT);nx.rage()}},1000);$('leadNext').onclick=()=>{clearInterval(leadT);nx.rage()}}
   else{$('leadNext').textContent='Tekrar';$('leadNext').onclick=()=>GAMES[i].rage()}
+  $('keepRow').hidden=rage;fresh=!keep&&!rage;
   go('lead')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-go=home]')){rage=false;clearInterval(leadT)}},true);
 

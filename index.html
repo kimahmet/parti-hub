@@ -13,6 +13,7 @@
 /* iOS-style system UI + flat purple "corporate memphis" figures */
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--mute:light-dark(#8e8e93,#98989f);--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.5));
 --tint:#6e56f8;--skin:#7b61ff;--red:#ff3b30;--grn:#34c759;--yel:#ffcc00;--glass:light-dark(rgba(255,255,255,.62),rgba(44,44,46,.55))}
+[hidden]{display:none!important} /* .box etc. set display, which would otherwise beat hidden */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
@@ -78,11 +79,6 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 #ibGuessSl input::-webkit-slider-thumb{width:14px;height:88px;margin-top:-8px;border-radius:7px;background:#1c1c1e;box-shadow:0 0 0 3px #fff}#ibGuessSl input::-moz-range-thumb{width:14px;height:88px;border-radius:7px;background:#1c1c1e;box-shadow:0 0 0 3px #fff}
 #menu{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,calc(50vw - 264px)) 40px}
 .menu-in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.list{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.qrow{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 16px;border-radius:0;background:none;backdrop-filter:none;box-shadow:none;color:var(--ink);text-align:left;position:relative}
-.qrow+.qrow::before{content:"";position:absolute;top:0;left:74px;right:0;border-top:.5px solid var(--sep)}
-.qi{flex:0 0 44px;height:44px;border-radius:11px;overflow:hidden;display:grid;place-items:center}.qi svg{width:44px;height:44px}
-.qrow span:nth-child(2){flex:1;display:flex;flex-direction:column}.qrow small{font-weight:400;font-size:14px;color:var(--mute)}.qrow>i{font-style:normal;font-size:22px;color:var(--mute)}
 #gear{position:fixed;z-index:12;top:max(10px,env(safe-area-inset-top));right:12px;width:44px;min-height:44px;padding:0;display:grid;place-items:center}
 #gear[hidden],body:has(#xLayer:not([hidden]),#ytLayer:not([hidden]),#dansFrame:not([hidden])) #gear{display:none} /* camera layers have their own × */
 .ask{display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:18px;padding:14px 16px}.ask .row{display:flex;gap:10px}.ask .row button{flex:1}.ask[hidden]{display:none}
@@ -181,7 +177,7 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
   <h2 id="gamesT"></h2>
   <div class="grid" id="games"></div>
   <h2>Hızlı oyunlar</h2>
-  <div class="list" id="quick"></div>
+  <div class="grid" id="quick"></div>
   <button id="setBtn">Ayarlar</button>
   <p class="foot" id="packNote"></p>
 </section>
@@ -497,9 +493,12 @@ function tdResult(){const avg={};T.ns.forEach(n=>{const g=V.got[n];avg[n]=g.leng
 // ---- tilt (Kim Bu?): gravity z in Android convention; iOS reports the opposite sign
 const IOS=typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function',SG=IOS?-1:1;
 let grav={x:0,y:0,z:0},armed=true,motionAsked=false,upAng=null;
-function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.z==null)return;grav={x:SG*g.x,y:SG*g.y,z:SG*g.z};if(Math.hypot(grav.x,grav.y)>6)upAng=Math.round(Math.atan2(grav.x,grav.y)/(Math.PI/2))*90;if($('kbPlay').classList.contains('on'))setRot();
+function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.z==null)return;grav={x:SG*g.x,y:SG*g.y,z:SG*g.z};upAng=pickUp(grav,upAng);if($('kbPlay').classList.contains('on'))setRot();
   const z=grav.z;if(Math.abs(z)<3){armed=true;return}if(!armed)return;
   if(z<-6){armed=false;kbMark(true)}else if(z>6){armed=false;kbMark(false)}} // screen to floor = bildim, to ceiling = pas
+// hysteresis: only switch sides when the phone stands upright and is within 30° of the new side, so the card does not flip while it is carried to the forehead
+function pickUp(g,cur){if(Math.hypot(g.x,g.y)<7)return cur;const a=Math.atan2(g.x,g.y)*180/Math.PI,q=Math.round(a/90)*90;
+  return Math.abs(a-q)<30?((q+540)%360)-180:cur}
 async function tiltOn(){if(motionAsked)return;motionAsked=true;
   try{if(IOS&&await DeviceMotionEvent.requestPermission()!=='granted')return}catch(e){return}
   addEventListener('devicemotion',onMotion)}
@@ -548,12 +547,12 @@ $('ibNext').onclick=ibRound;
 // ---- Kibrit Çek: everyone holds a finger on the screen, all blink, one stays lit
 let KC={p:new Map(),t:null,st:'wait',c:0};
 const kcMsg=t=>$('kcMsg').textContent=t;
-function kcStart(){clearTimeout(KC.t);$('kcPad').querySelectorAll('.kc').forEach(e=>e.remove());KC={p:new Map(),t:null,st:'wait',c:0};kcMsg('Herkes bir parmağını koysun');go('kc')}
+function kcStart(){clearTimeout(KC.t);$('kcPad').querySelectorAll('.kc').forEach(e=>e.remove());KC={p:new Map(),t:null,st:'wait',c:0};kcMsg('Parmaklarınızı koyun');go('kc')}
 function kcArm(){clearTimeout(KC.t);KC.st='wait';KC.p.forEach(o=>o.classList.remove('blink'));
-  if(KC.p.size<2)return kcMsg('Herkes bir parmağını koysun');kcMsg('Kaldırmayın…');
+  if(KC.p.size<2)return kcMsg('Parmaklarınızı koyun');kcMsg('');
   KC.t=setTimeout(()=>{KC.st='blink';KC.p.forEach(o=>o.classList.add('blink'));kcMsg('');
     KC.t=setTimeout(()=>{const ids=[...KC.p.keys()],w=ids[rnd(ids.length)];KC.st='done';
-      KC.p.forEach((o,id)=>{o.classList.remove('blink');o.classList.add(id===w?'win':'out')});kcMsg('Kibrit sende!');try{navigator.vibrate?.(200)}catch(e){}},2200)},1200)}
+      KC.p.forEach((o,id)=>{o.classList.remove('blink');o.classList.add(id===w?'win':'out')});try{navigator.vibrate?.(200)}catch(e){}},2200)},1200)}
 const kcPad=$('kcPad');
 kcPad.addEventListener('pointerdown',e=>{e.preventDefault();if(KC.st==='done'){if(KC.p.size)return;kcStart()}
   const o=document.createElement('i');o.className='kc';o.style.left=e.clientX+'px';o.style.top=e.clientY+'px';kcPad.append(o);KC.p.set(e.pointerId,o);kcArm()});
@@ -565,10 +564,10 @@ const GAMES=[
  {id:'imp',name:'Imposter',desc:'Herkes kelimeyi bilir, biri hariç.',meta:['3–12 kişi','Elden ele'],cls:'g1',start:()=>go('impSetup'),rage:impRound},
  {id:'dans',name:'Dans',desc:'Ekrandaki koçu kopyala.',meta:['İkişerli','Kamera'],cls:'g2',start:()=>dansSetup(),rage:()=>dansSetup()},
  {id:'kb',name:'Kim Bu?',desc:'Telefon alnında, diğerleri anlatır.',meta:['Sırayla','Eğ'],cls:'g3',start:()=>go('kbSetup'),rage:()=>go('kbSetup')},
- {id:'bk',name:'Ben Kimim?',desc:'Sırayla soru sor, kendi kartını bul.',meta:['Sırayla','Chill'],cls:'g6',chill:true,start:()=>go('bkSetup'),rage:bkBegin},
+ {id:'bk',name:'Ben Kimim?',desc:'Sırayla soru sor, kendi kartını bul.',meta:['Sırayla','Chill'],cls:'g6',chill:true,quick:true,start:()=>go('bkSetup'),rage:bkBegin},
  {id:'td',name:'20 Dolar',desc:'20 $ ile açık artırma, en iyi kadro.',meta:['Herkes','Oylama'],cls:'g4',start:()=>go('tdSetup'),rage:()=>{const k=Object.keys(PACK.td);topic=k[rnd(k.length)];tdBegin()}},
- {id:'ib',name:'İbre',desc:'İpucu ver, ibreyi doğru yere getirsinler.',meta:['2+ kişi','Hızlı'],cls:'g7',chill:true,free:true,start:()=>{IB=null;ibRound()}},
- {id:'kc',name:'Kibrit Çek',desc:'Herkes parmağını koyar, biri seçilir.',meta:['2+ kişi','Parmak'],cls:'g8',chill:true,free:true,start:kcStart},
+ {id:'ib',name:'İbre',desc:'İpucu ver, ibreyi doğru yere getirsinler.',meta:['2+ kişi','Hızlı'],cls:'g7',chill:true,free:true,quick:true,start:()=>{IB=null;ibRound()}},
+ {id:'kc',name:'Kibrit Çek',desc:'Herkes parmağını koyar, biri seçilir.',meta:['2+ kişi','Parmak'],cls:'g8',chill:true,free:true,quick:true,start:kcStart},
  {id:'x',name:'Escape from the X',desc:'Süre bitince X\'in içinde olma.',meta:['Herkes','Kamera'],cls:'g5',start:()=>go('xSetup'),rage:()=>go('xSetup')}
 ];
 const RAGE=()=>GAMES.filter(g=>!g.chill);
@@ -592,13 +591,13 @@ FIG.run={shirt:'#ef476f',arms:['M42 44 L30 50','M58 44 L70 36'],legs:['M47 66 L3
 const inner=k=>fig(k).replace(/^<svg[^>]*>|<\/svg>$/g,'');
 const scene=id=>`<svg viewBox="0 0 160 100" aria-hidden="true">${SC[id].map(([k,dx,sc,flip])=>`<g transform="translate(${80+dx} 100) scale(${flip?-sc:sc} ${sc}) translate(-50 -100)">${inner(k)}</g>`).join('')}</svg>`;
 const card=(g,i)=>`<button class="game ${g.cls}" data-g="${g.id}">${scene(g.id)}<em class="no">${i+1}</em><b>${esc(g.name)}</b><span>${esc(g.desc)}</span><div class="meta">${g.meta.map(m=>`<i>${esc(m)}</i>`).join('')}</div></button>`;
-const MAIN=GAMES.filter(g=>!g.free);
+const MAIN=GAMES.filter(g=>!g.quick),QUICK=GAMES.filter(g=>g.quick);
 $('gamesT').textContent=`${MAIN.length} oyun`;
 $('rageSub').textContent=`${RAGE().length} oyun arka arkaya. Puanlar birikir, her oyundan sonra lider tablosu.`;
 const COL={g6:'#ff9500',g1:'#ff3b30',g2:'#0a84ff',g3:'#ffcc00',g4:'#30b158',g5:'#af52de'};
 $('rageSeq').innerHTML=RAGE().map(g=>`<li style="background:${COL[g.cls]};color:${g.cls==='g3'?'#1c1c1e':'#fff'}">${esc(g.name.replace('Escape from the X','X'))}</li>`).join('');
 $('games').innerHTML=MAIN.map(card).join('');
-$('quick').innerHTML=GAMES.filter(g=>g.free).map(g=>`<button class="qrow" data-g="${g.id}"><span class="qi ${g.cls}">${fig(g.id)}</span><span><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></span><i aria-hidden="true">›</i></button>`).join('');
+$('quick').innerHTML=QUICK.map((g,i)=>card(g,MAIN.length+i)).join('');
 for(const el of [$('games'),$('quick'),$('leadMore')])el.addEventListener('click',e=>{const id=e.target.closest('[data-g]')?.dataset.g;if(id){rage=false;last=id;const g=GAMES.find(g=>g.id===id);if(g.free)return g.start();pickPlayers(g.name,()=>{fresh=fresh||!keep;g.start()})}});
 let rage=false,last=null,leadT=null;
 $('rageBtn').onclick=()=>pickPlayers('Maraton',()=>{rage=true;fresh=!keep;RAGE()[0].rage()});
@@ -607,7 +606,7 @@ function done(id){last=id;clearInterval(leadT);if(fresh){fresh=false;score={};sa
   $('leadBoard').innerHTML=ns.map(n=>[n,score[n]||0]).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(2,v/max*100)}%"></i><b>${v}<small class="gain">${gain[n]?'+'+gain[n]:''}</small></b></div>`).join('');gain={};
   const i=GAMES.findIndex(g=>g.id===id),R=RAGE(),nx=R[(R.findIndex(g=>g.id===id)+1)%R.length];
   $('leadTag').textContent=GAMES[i].name+' bitti';$('leadHome').hidden=rage;$('leadMore').hidden=$('leadMoreT').hidden=rage;
-  $('leadMore').innerHTML=MAIN.filter(g=>g.id!==id).map(card).join('');
+  $('leadMore').innerHTML=GAMES.filter(g=>g.id!==id&&!g.free).map(card).join('');
   if(rage){let c=8;const lab=()=>$('leadNext').textContent=`Sıradaki: ${nx.name} (${c})`;lab();
     leadT=setInterval(()=>{c--;lab();if(c<=0){clearInterval(leadT);nx.rage()}},1000);$('leadNext').onclick=()=>{clearInterval(leadT);nx.rage()}}
   else{$('leadNext').textContent='Tekrar';$('leadNext').onclick=()=>GAMES[i].rage()}
@@ -662,13 +661,18 @@ if(DEV){
     const v={};names().forEach(n=>v[n]=rnd(10));placePts(v);done(id)});
 }
 
-const menu=on=>{if(on)renderBoard();$('menu').hidden=!on;const home=$('home').classList.contains('on');$('menuBack').hidden=$('menuHome').hidden=home;$('menuClose').hidden=!home;$('gear').hidden=on||home};
+const menu=on=>{if(on)renderBoard();const rb=$('reset');rb.dataset.s='';rb.textContent='Puanları sıfırla';rb.blur();$('menu').hidden=!on;const home=$('home').classList.contains('on');$('menuBack').hidden=$('menuHome').hidden=home;$('menuClose').hidden=!home;$('gear').hidden=on||home};
 $('gear').onclick=$('setBtn').onclick=()=>menu(1);
 $('menuBack').onclick=$('menuClose').onclick=()=>menu(0);
 $('menuHome').onclick=async()=>{menu(0);rage=false;clearInterval(leadT);if($('kbPlay').classList.contains('on')){clearInterval(kbT);kbCur=null;$('kbPlay').classList.remove('on')}
   dansClose();const cam=!$('xLayer').hidden||!$('ytLayer').hidden;$('xLayer').hidden=$('ytLayer').hidden=true;$('ytBox').replaceChildren();go('home');if(cam){xLock(0);(await loadCam()).quit()}};
 // phone back button: in a game it opens this menu instead of leaving the app; on the home screen it leaves as usual
-addEventListener('popstate',()=>{if($('home').classList.contains('on')&&$('menu').hidden)return;history.pushState({in:1},'');menu($('menu').hidden)});
+// Android app: MainActivity calls hubBack(); false means leave the app
+window.hubBack=()=>{if(!$('menu').hidden){menu(0);return true}const cur=document.querySelector('main .screen.on');if(cur.id==='home')return false;
+  const layer=$('kbPlay').classList.contains('on')||!$('dansFrame').hidden||!$('xLayer').hidden||!$('ytLayer').hidden;
+  // game over or a rules screen: back = straight home; mid-game: the menu, so nobody loses a round by accident
+  if(!layer&&(cur.id==='lead'||cur.querySelector('.back'))){rage=false;clearInterval(leadT);go('home');return true}menu(1);return true};
+addEventListener('popstate',()=>{if(hubBack())history.pushState({in:1},'')});
 renderNames();renderBoard();
 }
 </script>

@@ -1,20 +1,15 @@
 // ---------------------------------------------------------------------------
 // PoseTracker: webcam -> MediaPipe Pose Landmarker -> up to 2 skeletons.
 //
-// The MediaPipe library (JavaScript + WebAssembly) ships inside the project
-// in vendor/mediapipe, so nothing has to be installed. The neural-network
-// model is loaded from models/ if present, otherwise from Google's public
-// model storage. Same as Unicorn Run (two people: numPoses = 2).
+// The MediaPipe library, wasm and model ship with the app in ../mp/ (see mp.js),
+// so the game runs offline (two people: numPoses = 2).
 // It also draws the camera "mirror" with both skeletons; while dancing each
 // bone is coloured by how well it matches the coach (green = spot on).
 // ---------------------------------------------------------------------------
 import { PLAYERS } from '../config.js';
 import { LM, BONE_LM } from '../dance/poses.js';
 
-const LIB = new URL('../../vendor/mediapipe/vision_bundle.mjs', import.meta.url).href;
-const WASM = new URL('../../vendor/mediapipe/wasm', import.meta.url).href;
-const MODEL_LOCAL = new URL('../../models/pose_landmarker_lite.task', import.meta.url).href;
-const MODEL_REMOTE = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+import { landmarker } from '../../../mp.js';
 
 // lines that are not judged bones: shoulders, hips, sides of the torso
 const FRAME = [[11, 12], [23, 24], [11, 23], [12, 24]];
@@ -25,7 +20,7 @@ export class PoseTracker {
     this.overlay = overlay;
     this.octx = overlay.getContext('2d');
     this.status = 'idle';       // idle | camera | model | ready | error
-    this.message = 'Camera off';
+    this.message = 'Kamera kapalı';
     this.landmarker = null;
     this.lastVideoTime = -1;
     this.latest = [];
@@ -39,7 +34,7 @@ export class PoseTracker {
   async start() {
     try {
       this.status = 'camera';
-      this.message = 'Waiting for camera permission...';
+      this.message = 'Kamera izni bekleniyor…';
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser has no camera API');
       const stream = await navigator.mediaDevices.getUserMedia({
         // a wide picture leaves room for two dancers side by side
@@ -50,28 +45,12 @@ export class PoseTracker {
       await this.video.play();
 
       this.status = 'model';
-      this.message = 'Loading body tracking...';
-      const vision = await import(LIB);
-      const fileset = await vision.FilesetResolver.forVisionTasks(WASM);
-      const modelAssetPath = await pickModel();
-      const options = (delegate) => ({
-        baseOptions: { modelAssetPath, delegate },
-        runningMode: 'VIDEO',
-        numPoses: 2,
-        minPoseDetectionConfidence: 0.5,
-        minPosePresenceConfidence: 0.5,
-        minTrackingConfidence: 0.5,
-      });
+      this.message = 'Vücut takibi yükleniyor…';
       // add ?delegate=CPU to the address to skip the graphics card
       const forced = new URLSearchParams(location.search).get('delegate');
-      try {
-        this.landmarker = await vision.PoseLandmarker.createFromOptions(fileset, options(forced === 'CPU' ? 'CPU' : 'GPU'));
-      } catch (gpuError) {
-        console.warn('GPU delegate failed, using CPU', gpuError);
-        this.landmarker = await vision.PoseLandmarker.createFromOptions(fileset, options('CPU'));
-      }
+      this.landmarker = await landmarker(2, '../mp/', forced === 'CPU' ? 'CPU' : undefined);
       this.status = 'ready';
-      this.message = 'Body tracking ON';
+      this.message = 'Vücut takibi açık';
     } catch (err) {
       console.error(err);
       this.status = 'error';
@@ -170,19 +149,11 @@ function line(g, x1, y1, x2, y2) {
   g.stroke();
 }
 
-async function pickModel() {
-  try {
-    const r = await fetch(MODEL_LOCAL, { method: 'HEAD' });
-    if (r.ok) return MODEL_LOCAL;
-  } catch { /* not there */ }
-  return MODEL_REMOTE;
-}
 
 function friendlyError(err) {
   const name = err?.name ?? '';
-  if (name === 'NotAllowedError') return 'Camera blocked - allow it in the browser, then press R';
-  if (name === 'NotFoundError') return 'No webcam found - AUTO dancers will play';
-  if (name === 'NotReadableError') return 'Webcam busy in another app - close it, then press R';
-  if (location.protocol === 'file:') return 'Start the game with start.bat (not by double-clicking index.html)';
-  return 'Body tracking unavailable (' + (err?.message ?? err) + ')';
+  if (name === 'NotAllowedError') return 'Kamera engellendi - izin verip tekrar dene';
+  if (name === 'NotFoundError') return 'Kamera bulunamadı - otomatik dansçılar oynar';
+  if (name === 'NotReadableError') return 'Kamera başka uygulamada açık - onu kapatıp tekrar dene';
+  return 'Vücut takibi açılamadı (' + (err?.message ?? err) + ')';
 }

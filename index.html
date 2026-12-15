@@ -44,7 +44,7 @@ button:disabled{opacity:.35;pointer-events:none}
 .game .meta{display:flex;flex-wrap:wrap;gap:4px;padding:4px 12px 0}
 .game .meta i{font-style:normal;font-size:12px;font-weight:700;background:rgba(0,0,0,.18);padding:3px 8px;border-radius:999px}
 .game .no{position:absolute;top:10px;left:10px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.25);display:grid;place-items:center;font-weight:800;font-size:14px;padding:0}
-.g1{background:#ff3b30}.g2{background:#0a84ff}.g3{background:#ffcc00;color:#1c1c1e}.g3 .meta i{background:rgba(0,0,0,.1)}.g4{background:#30b158}.g5{background:#af52de}.g6{background:#ff9500}
+.g1{background:#ff3b30}.g2{background:#0a84ff}.g3{background:#ffcc00;color:#1c1c1e}.g3 .meta i{background:rgba(0,0,0,.1)}.g4{background:#30b158}.g5{background:#af52de}.g6{background:#ff9500}.g7{background:#00a8a0}
 .rage-card{background:#1c1c1e;color:#fff;border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .rage-top{display:flex;flex-direction:column;gap:2px}
 .rage-name{font:900 30px/1 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:.02em;background:linear-gradient(90deg,#ff3b30,#ffcc00);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -68,6 +68,14 @@ button:disabled{opacity:.35;pointer-events:none}
 hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 .foot{font-size:13px;color:var(--mute)}
 .keep{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute);padding:4px 2px}.keep input{width:22px;height:22px;accent-color:var(--tint)}
+.ib-ends{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:17px}.ib-ends span:last-child{text-align:right}
+.ib-bar{position:relative;height:72px;border-radius:18px;overflow:hidden;background:linear-gradient(90deg,#ff3b30,#ff9500,#ffcc00,#34c759,#0a84ff)}
+.ib-bar i{position:absolute;top:0;bottom:0;translate:-50% 0;border-left:2px solid #fff;border-right:2px solid #fff;background:rgba(255,255,255,.22)}
+.ib-bar em{position:absolute;bottom:6px;translate:-50% 0;font-style:normal;font:800 13px/1 -apple-system,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.ib-bar .ib-g{top:-4px;bottom:-4px;width:6px;border:0;border-radius:3px;background:#1c1c1e;box-shadow:0 0 0 3px #fff}
+.ib-pts{font:800 64px/1 -apple-system,"SF Pro Display",system-ui,sans-serif;text-align:center}
+#ibGuessSl input{height:72px}#ibGuessSl input::-webkit-slider-runnable-track{height:72px;border-radius:18px}#ibGuessSl input::-moz-range-track{height:72px;border-radius:18px}
+#ibGuessSl input::-webkit-slider-thumb{width:14px;height:88px;margin-top:-8px;border-radius:7px;background:#1c1c1e;box-shadow:0 0 0 3px #fff}#ibGuessSl input::-moz-range-thumb{width:14px;height:88px;border-radius:7px;background:#1c1c1e;box-shadow:0 0 0 3px #fff}
 .back{align-self:flex-start;min-height:36px;padding:0 14px;font-size:15px}
 .handoff{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px}
 .who{font:800 clamp(48px,15vw,84px)/1 -apple-system,"SF Pro Display",system-ui,sans-serif;overflow-wrap:anywhere;letter-spacing:-.03em}
@@ -308,6 +316,53 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
   <button class="go" id="xStart">Başla</button>
   <p class="foot" id="xErr"></p>
 </section>
+<!-- İBRE -->
+<section class="screen" id="ibSetup">
+  <button class="back" data-go="home">← Hub</button>
+  <span class="tag">İbre</span>
+  <h1>İbre <em>nerede?</em></h1>
+  <p class="muted">İki uç var, aradaki gizli noktayı sadece ipucu veren görür. Tek bir ipucu söyler, eşi ibreyi o noktaya getirmeye çalışır. Yaklaştıkça ikisi de puan alır. Herkes sırayla bir kez ipucu verir.</p>
+  <button class="go" id="ibStart">Başla</button>
+</section>
+<section class="screen" id="ibPass">
+  <span class="tag" id="ibRound"></span>
+  <div class="handoff">
+    <span class="tag b" id="ibPassTag"></span>
+    <div class="pass-anim" aria-hidden="true"><div class="phone"></div></div>
+    <div class="who" id="ibPassName"></div>
+    <p class="muted" id="ibPassHint"></p>
+  </div>
+  <button class="go" id="ibPassOk"></button>
+</section>
+<section class="screen" id="ibPeek">
+  <span class="tag">Sadece sen bak</span>
+  <div class="handoff">
+    <div class="ib-ends" style="width:100%" id="ibEnds1"></div>
+    <div class="ib-bar" style="width:100%" id="ibBar1"></div>
+    <p class="muted" id="ibPeekHint"></p>
+  </div>
+  <button class="go" id="ibHide"></button>
+</section>
+<section class="screen" id="ibGuess">
+  <span class="tag" id="ibGuessTag"></span>
+  <div class="handoff">
+    <div class="ib-ends" style="width:100%" id="ibEnds2"></div>
+    <label class="sl on" id="ibGuessSl" style="width:100%;border:0"><input type="range" min="0" max="100" step="1" value="50" id="ibDial" aria-label="İbre"></label>
+    <p class="muted">İpucuna göre ibreyi kaydır.</p>
+  </div>
+  <button class="go" id="ibLock">Burası!</button>
+</section>
+<section class="screen" id="ibReveal">
+  <span class="tag" id="ibRevTag"></span>
+  <div class="handoff">
+    <div class="ib-ends" style="width:100%" id="ibEnds3"></div>
+    <div class="ib-bar" style="width:100%" id="ibBar3"></div>
+    <div class="ib-pts" id="ibPts"></div>
+    <p class="muted" id="ibRevNote"></p>
+  </div>
+  <button class="go" id="ibNext"></button>
+</section>
+
 <section class="screen" id="lead">
   <span class="tag" id="leadTag">Lider tablosu</span>
   <div class="board big-board" id="leadBoard"></div>
@@ -331,7 +386,7 @@ const rnd=n=>{try{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{c
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const go=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='settings')renderBoard();if(id==='kbSetup')renderKb();if(id==='tdSetup')renderTopics()};
+const go=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='settings')renderBoard();if(id==='kbSetup')renderKb();if(id==='tdSetup')renderTopics();if(id==='xSetup')loadCam().then(m=>m.landmarker(6)).catch(()=>{})/* warm up body tracking while people read the rules */};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 
 // players + night score
@@ -468,12 +523,39 @@ function bkFinish(){const v={};B.solved.forEach((i,k)=>v[B.ns[i]]=B.solved.lengt
 $('bkStart').onclick=bkBegin;
 
 // ---- game list, leaderboard, rage
+// ---- İbre: hidden point on a 0-100 line between two ends; giver gives one clue, the next player guesses
+const IBZ=[[4,4],[10,3],[17,2]]; // half-width of each zone and its points
+let IB=null;
+const ibPts=d=>{for(const[w,p]of IBZ)if(d<=w)return p;return 0};
+const ibEnds=(id,c)=>$(id).innerHTML=`<span>← ${esc(c[0])}</span><span>${esc(c[1])} →</span>`;
+const ibZones=t=>IBZ.slice().reverse().map(([w])=>`<i style="left:${t}%;width:${2*w}%"></i>`).join('')+[[-13.5,2],[-7,3],[0,4],[7,3],[13.5,2]].map(([x,p])=>`<em style="left:${t+x}%">${p}</em>`).join('');
+function ibBegin(){const ns=names();IB={ns,r:0,deck:shuffle(PACK.ib.slice())};ibRound()}
+function ibRound(){if(IB.r>=IB.ns.length)return done('ib');
+  const n=IB.ns.length;IB.giver=IB.ns[IB.r];IB.guesser=IB.ns[(IB.r+1)%n];IB.card=IB.deck[IB.r%IB.deck.length];IB.t=15+rnd(71);IB.stage='peek';
+  $('ibRound').textContent=`Tur ${IB.r+1}/${n}`;$('ibPassTag').textContent='İpucu veren';$('ibPassName').textContent=IB.giver;
+  $('ibPassHint').textContent='Gizli noktayı sadece o görsün.';$('ibPassOk').textContent=`Ben ${IB.giver}, göster`;go('ibPass')}
+$('ibPassOk').onclick=()=>{if(IB.stage==='peek'){ibEnds('ibEnds1',IB.card);$('ibBar1').innerHTML=ibZones(IB.t);
+    $('ibPeekHint').textContent=`Bir ipucu söyle: ${IB.card[0]} ile ${IB.card[1]} arasında tam bu noktaya düşen bir şey. Sonra telefonu ver: ${IB.guesser}.`;
+    $('ibHide').textContent=`Gizle, telefonu ver: ${IB.guesser}`;go('ibPeek')}
+  else{ibEnds('ibEnds2',IB.card);$('ibDial').value=50;$('ibGuessTag').textContent=`İpucu veren: ${IB.giver}`;go('ibGuess')}};
+$('ibHide').onclick=()=>{IB.stage='guess';$('ibPassTag').textContent='Tahmin eden';$('ibPassName').textContent=IB.guesser;
+  $('ibPassHint').textContent=`${IB.giver} ipucunu söylesin.`;$('ibPassOk').textContent=`Ben ${IB.guesser}, hazırım`;go('ibPass')};
+$('ibLock').onclick=()=>{const g=+$('ibDial').value,p=ibPts(Math.abs(g-IB.t));
+  if(p){addPts(IB.giver,p);if(IB.guesser!==IB.giver)addPts(IB.guesser,p)}
+  ibEnds('ibEnds3',IB.card);$('ibBar3').innerHTML=ibZones(IB.t)+`<i class="ib-g" style="left:${g}%"></i>`;
+  $('ibPts').textContent=p?'+'+p:'0';$('ibRevTag').textContent=`${IB.giver} → ${IB.guesser}`;
+  $('ibRevNote').textContent=p===4?'Tam isabet!':p?`İkiniz de ${p} puan`:'Bu sefer olmadı.';
+  IB.r++;$('ibNext').textContent=IB.r>=IB.ns.length?'Sonuçlar':'Sıradaki tur';go('ibReveal')};
+$('ibNext').onclick=ibRound;
+$('ibStart').onclick=ibBegin;
+
 const GAMES=[
  {id:'imp',name:'Imposter',desc:'Herkes kelimeyi bilir, biri hariç.',meta:['3–12 kişi','Elden ele'],cls:'g1',start:()=>go('impSetup'),rage:impRound},
  {id:'dans',name:'Dans',desc:'Ekrandaki koçu kopyala.',meta:['İkişerli','Kamera'],cls:'g2',start:()=>dansSetup(),rage:()=>dansSetup()},
  {id:'kb',name:'Kim Bu?',desc:'Telefon alnında, diğerleri anlatır.',meta:['Sırayla','Eğ'],cls:'g3',start:()=>go('kbSetup'),rage:()=>go('kbSetup')},
  {id:'bk',name:'Ben Kimim?',desc:'Sırayla soru sor, kendi kartını bul.',meta:['Sırayla','Chill'],cls:'g6',chill:true,start:()=>go('bkSetup'),rage:bkBegin},
  {id:'td',name:'20 Dolar',desc:'20 $ ile açık artırma, en iyi kadro.',meta:['Herkes','Oylama'],cls:'g4',start:()=>go('tdSetup'),rage:()=>{const k=Object.keys(PACK.td);topic=k[rnd(k.length)];tdBegin()}},
+ {id:'ib',name:'İbre',desc:'İpucu ver, ibreyi doğru yere getirsinler.',meta:['Sırayla 2 kişi','Tahmin'],cls:'g7',chill:true,start:()=>go('ibSetup'),rage:ibBegin},
  {id:'x',name:'Escape from the X',desc:'Süre bitince X\'in içinde olma.',meta:['Herkes','Kamera'],cls:'g5',start:()=>go('xSetup'),rage:()=>go('xSetup')}
 ];
 const RAGE=()=>GAMES.filter(g=>!g.chill);
@@ -487,7 +569,8 @@ const FIG={
 };
 function fig(k){const f=FIG[k],u=f.up||0,st=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${f.x||''}<g transform="translate(0 ${u})">${f.legs.map(d=>st(d,'#2b2d42',8)).join('')}${f.arms.map(d=>st(d,'#7b61ff',6)).join('')}<path d="M40 40 Q50 34 60 40 L58 68 Q50 72 42 68Z" fill="${f.shirt}"/><circle cx="50" cy="24" r="8" fill="#7b61ff"/><path d="M42 21 Q50 12 58 21" fill="none" stroke="#1c1c1e" stroke-width="4"/></g></svg>`}
-const SC={bk:[['bk',-18,1],['kb2',30,.8,1]],imp:[['imp',0,1],['kb2',-34,.8],['kb2',34,.8,1]],dans:[['dans',-22,1],['dans',22,1,1]],kb:[['kb',-14,1],['td2',34,.8,1]],td:[['td',-26,1],['td',26,.9,1]],x:[['x',-10,1],['run',34,.8,1]]};
+const SC={bk:[['bk',-18,1],['kb2',30,.8,1]],imp:[['imp',0,1],['kb2',-34,.8],['kb2',34,.8,1]],dans:[['dans',-22,1],['dans',22,1,1]],kb:[['kb',-14,1],['td2',34,.8,1]],td:[['td',-26,1],['td',26,.9,1]],x:[['x',-10,1],['run',34,.8,1]],ib:[['ib',-16,1],['kb2',32,.8,1]]};
+FIG.ib={shirt:'#00a8a0',arms:['M42 44 L34 56','M58 44 C66 40 70 32 68 24'],legs:['M47 66 L45 92','M53 66 L56 92'],x:'<path d="M58 22 A22 22 0 0 1 98 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><line x1="78" y1="22" x2="88" y2="8" stroke="#1c1c1e" stroke-width="3.5" stroke-linecap="round"/><circle cx="78" cy="22" r="3.5" fill="#1c1c1e"/>'};
 FIG.bk={shirt:'#ff9500',arms:['M42 44 C34 40 36 30 44 30','M58 44 L66 58'],legs:['M47 66 L45 92','M53 66 L56 92'],x:'<rect x="40" y="7" width="20" height="11" rx="2" fill="#fff" stroke="#1c1c1e" stroke-width="1.5"/><circle cx="76" cy="14" r="9" fill="#fff"/><circle cx="66" cy="24" r="3" fill="#fff"/><text x="76" y="18" font-size="12" text-anchor="middle" font-weight="800" fill="#1c1c1e">?</text>'};
 FIG.kb2={shirt:'#ffd166',arms:['M42 44 L35 60','M58 44 L65 60'],legs:['M47 66 L45 92','M53 66 L56 92']};
 FIG.td2={shirt:'#06d6a0',arms:['M42 44 L34 58','M58 44 L74 36'],legs:['M47 66 L45 92','M53 66 L56 92']};
@@ -521,7 +604,7 @@ let pairAt=0,pair=[];
 function dansSetup(){const ns=names();pair=[ns[pairAt%ns.length],ns[(pairAt+1)%ns.length]];pairAt=(pairAt+2)%ns.length;
   $('dansL').textContent=pair[0];$('dansR').textContent=pair[1];renderYt();go('dansSetup')}
 const dansClose=()=>{const f=$('dansFrame');f.hidden=true;f.src='about:blank';$('dansQuit').hidden=true};
-$('dansStart').onclick=()=>{const f=$('dansFrame');f.src='dans/index.html';f.hidden=false;$('dansQuit').hidden=false};
+$('dansStart').onclick=()=>{const f=$('dansFrame');f.src='dans/index.html#n='+encodeURIComponent(pair.join('|'));f.hidden=false;$('dansQuit').hidden=false};
 $('dansQuit').onclick=dansClose;
 addEventListener('message',e=>{if(e.source!==$('dansFrame').contentWindow||e.data?.type!=='dans-result')return;
   const v={};(e.data.scores||[]).forEach(p=>{const n=pair[p.seat];if(n)v[n]=Math.round(p.score)||0});
@@ -532,25 +615,28 @@ const ytLoad=()=>[...(PACK.dances||[]),...load('yt-routines',[])];
 function renderYt(){const r=ytLoad();$('ytList').innerHTML=r.length?r.map((x,i)=>`<button class="chip" data-yt="${i}">${esc(x.title)}</button>`).join(''):'<span class="foot">Henüz kayıt yok.</span>'}
 let ytMod=null;const ytLayer=()=>({box:Object.assign(document.createElement('div'),{}),canvas:$('ytCam'),go:$('ytGo'),status:$('ytStatus')});
 async function ytRun(fn){$('ytErr').textContent='';$('ytLayer').hidden=false;$('ytScore').innerHTML='';const L=ytLayer();$('ytBox').replaceChildren(L.box);
-  try{ytMod=ytMod||await import('./yt.js');return await fn(ytMod,L)}catch(err){$('ytErr').textContent='Açılamadı: '+(err?.message||err)}finally{$('ytLayer').hidden=true;$('ytBox').replaceChildren()}}
+  try{ytMod=ytMod||await loadCam();return await fn(ytMod,L)}catch(err){$('ytErr').textContent='Açılamadı: '+(err?.message||err)}finally{$('ytLayer').hidden=true;$('ytBox').replaceChildren()}}
 $('ytRec').onclick=()=>ytRun(async(m,L)=>{const id=m.videoId($('ytUrl').value);if(!id)throw new Error('Geçerli bir YouTube linki değil');
   const r=await m.record(L,id);if(r.frames.length<20)throw new Error('Yeterli poz kaydedilmedi');const all=load('yt-routines',[]);all.push(r);store('yt-routines',all);$('ytUrl').value='';renderYt()});
 $('ytList').addEventListener('click',e=>{const i=e.target.closest('[data-yt]')?.dataset.yt;if(i==null)return;const r=ytLoad()[+i];
   ytRun(async(m,L)=>{const sc=await m.play(L,r,(live,tot)=>{$('ytScore').innerHTML=pair.map((n,k)=>`<span>${esc(n)} ${tot[k]}</span>`).join('')});
     const v={};pair.forEach((n,k)=>v[n]=sc[k]);placePts(v);done('dans')})});
-$('ytQuit').onclick=async()=>{(await import('./pose.js')).quit();$('ytLayer').hidden=true;$('ytBox').replaceChildren()};
+$('ytQuit').onclick=async()=>{(await loadCam()).quit();$('ytLayer').hidden=true;$('ytBox').replaceChildren()};
 
 // ---- Escape from the X
 let xMod=null;
 const xLock=on=>{try{const o=screen.orientation;on?o.lock('landscape').catch(()=>{}):o.unlock()}catch(e){}};
 $('xStart').onclick=async()=>{$('xErr').textContent='';$('xLayer').hidden=false;xLock(1);
-  try{xMod=xMod||await import('./x.js');await xMod.playX({names:names(),canvas:$('xCanvas'),onStatus:t=>$('xStatus').textContent=t,onPoint:(n,p)=>addPts(n,p)});
+  try{xMod=xMod||await loadCam();await xMod.playX({names:names(),canvas:$('xCanvas'),onStatus:t=>$('xStatus').textContent=t,onPoint:(n,p)=>addPts(n,p)});
     $('xLayer').hidden=true;xLock(0);done('x')}
   catch(err){if($('xLayer').hidden)return;$('xLayer').hidden=true;xLock(0);$('xErr').textContent='Kamera açılamadı: '+(err?.message||err)}};
-$('xQuit').onclick=async()=>{$('xLayer').hidden=true;xLock(0);(await import('./pose.js')).quit()};
+$('xQuit').onclick=async()=>{$('xLayer').hidden=true;xLock(0);(await loadCam()).quit()};
 
 // shortcut: DEV skip buttons for checking the UI without camera/sensors; set DEV=false for release.
 const DEV=false; // the dev preview build sets this to true
+const BUNDLED=false; // build.mjs sets this: camera code is then the classic script cam.js, so the app also runs from file://
+let camP=null;
+const loadCam=()=>camP||=(BUNDLED?new Promise((res,rej)=>{const s=document.createElement('script');s.src='cam.js';s.onload=()=>res(window.Cam);s.onerror=()=>{camP=null;rej(new Error('cam.js açılamadı'))};document.head.append(s)}):import('./cam.mjs'));
 if(DEV){
   const at={impSetup:'imp',dansSetup:'dans',kbSetup:'kb',tdSetup:'td',tdLot:'td',xSetup:'x'};
   for(const [sc,id] of Object.entries(at))$(sc).insertAdjacentHTML('beforeend',`<button class="dev" data-skip="${id}">DEV · bu oyunu atla (rastgele puan)</button>`);

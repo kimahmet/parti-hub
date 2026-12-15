@@ -2,6 +2,15 @@
   "appId": "app.partihub.oyun",
   "appName": "Parti",
   "webDir": "www",
-  "server": { "url": "https://kimahmet.github.io/parti-hub/", "allowNavigation": ["kimahmet.github.io", "*.youtube.com", "*.youtube-nocookie.com"] },
-  "ios": { "contentInset": "never", "allowsLinkPreview": false }
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "*.youtube.com",
+      "*.youtube-nocookie.com"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false
+  }
 }

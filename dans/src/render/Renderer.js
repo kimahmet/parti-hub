@@ -12,7 +12,7 @@
 // scales it to the window and the screen's pixel density. Clickable areas
 // are recorded while drawing (`buttons`) so the mouse works too.
 // ---------------------------------------------------------------------------
-import { VIEW_W, VIEW_H, PLAYERS, AVATARS, FONT, GAME_TITLE, JUDGE, KEYS } from '../config.js';
+import { VIEW_W, VIEW_H, PLAYERS, AVATARS, FONT, GAME_TITLE, JUDGE, KEYS, NAMES } from '../config.js';
 import { POSES, poseDirs, blendPoses, BONES } from '../dance/poses.js';
 import { Stage, hexA } from './Stage.js';
 import { Particles } from './Particles.js';
@@ -229,7 +229,7 @@ export class Renderer {
     const beat = app.time * (112 / 60);
     this.stage.draw(this.ctx, beat, 0.6);
     this.title(GAME_TITLE, 82, 54);
-    this.text('1 or 2 dancers  ·  stand 2 to 3 metres from the camera', VIEW_W / 2, 122, { size: 20, ui: true, color: '#e8dcff' });
+    this.text('1 veya 2 dansçı  ·  kameradan 2-3 metre uzakta durun', VIEW_W / 2, 122, { size: 20, ui: true, color: '#e8dcff' });
     app.seats.forEach((seat, i) => this.drawSeat(app, seat, i, beat));
 
     if (app.lobbyStartIn !== null) {
@@ -247,7 +247,7 @@ export class Renderer {
     const x0 = cx - 200;
     const y0 = 148;
     this.panel(x0, y0, 400, 420, { stroke: P.color, dash: seat.joined ? null : [14, 10], fill: seat.joined ? 'rgba(16,4,34,0.82)' : 'rgba(16,4,34,0.55)' });
-    this.text(`PLAYER ${i + 1}`, cx, y0 + 42, { size: 20, color: P.color });
+    this.text(NAMES[i] || `OYUNCU ${i + 1}`, cx, y0 + 42, { size: 20, color: P.color });
     const ctx = this.ctx;
     const keys = KEYS[i];
     const floor = y0 + 312;
@@ -259,7 +259,7 @@ export class Renderer {
       this.text('İKİ ELİNİ KALDIR', cx, y0 + 352, { size: 15 });
       this.text('KATIL', cx, y0 + 376, { size: 15 });
       if (seat.joinProgress > 0) this.bar(cx - 120, y0 + 386, 240, 12, seat.joinProgress, P.color);
-      else this.text(`or press ${keyName(keys.ok[0])} · or click here`, cx, y0 + 402, { size: 15, ui: true, color: 'rgba(255,255,255,0.6)' });
+      else this.text('ya da buraya dokun', cx, y0 + 402, { size: 15, ui: true, color: 'rgba(255,255,255,0.6)' });
       this.button(x0, y0, 400, 420, `join${i}`);
       return;
     }
@@ -284,7 +284,7 @@ export class Renderer {
       this.button(cx - 120, y0 + 330, 240, 90, `ok${i}`);
     } else {
       this.text('HAZIR!', cx, y0 + 392, { size: 20, color: '#34c759', shadow: '#0a3a20' });
-      this.text('one hand up = change dancer', cx, y0 + 410, { size: 13, ui: true, color: 'rgba(255,255,255,0.55)' });
+      this.text('tek el yukarı = dansçı değiştir', cx, y0 + 410, { size: 13, ui: true, color: 'rgba(255,255,255,0.55)' });
       this.button(x0, y0 + 60, 400, 360, `unready${i}`);
     }
     if (seat.mode === 'bot') this.text('AUTO', x0 + 360, y0 + 42, { size: 12, color: '#bfefff' });
@@ -303,7 +303,7 @@ export class Renderer {
     this.text('RIGHT HAND ▶', 1030, 600, { size: 14, color: '#e8dcff' });
     this.text('BOTH HANDS UP = DANCE!', VIEW_W / 2, 600, { size: 16, color: '#ffcc00' });
     this.bar(VIEW_W / 2 - 160, 614, 320, 12, okP, '#ffcc00');
-    this.text('keys: ← → / A D choose  ·  ENTER dance  ·  ESC back', VIEW_W / 2, 700, { size: 15, ui: true, color: 'rgba(255,255,255,0.55)' });
+    this.text('tek el = seç  ·  iki el = dans', VIEW_W / 2, 700, { size: 15, ui: true, color: 'rgba(255,255,255,0.55)' });
     // the dancers who joined, small, in the bottom corners
     app.seats.forEach((s, i) => {
       if (!s.joined) return;
@@ -530,18 +530,18 @@ export class Renderer {
       }
       const c = p.counts;
       this.text(`PERFECT ${c.PERFECT}  ·  GOOD ${c.GOOD}  ·  OK ${c.OK}  ·  MISS ${c.MISS}`, cx, 568, { size: 17, ui: true, color: '#e8dcff' });
-      this.text(`best combo ${p.bestCombo}`, cx, 592, { size: 15, ui: true, color: 'rgba(255,255,255,0.65)' });
+      this.text(`en iyi kombo ${p.bestCombo}`, cx, 592, { size: 15, ui: true, color: 'rgba(255,255,255,0.65)' });
     });
 
     const okP = Math.max(0, ...app.seats.filter((s) => s.joined).map((s) => s.okProgress));
     this.panel(250, 622, 360, 64, { stroke: '#ffcc00', lw: 3, r: 16 });
     this.text('TEKRAR', 430, 650, { size: 16, color: '#ffcc00' });
-    this.text('both hands up · ENTER', 430, 674, { size: 14, ui: true, color: '#e8dcff' });
+    this.text('iki el yukarı', 430, 674, { size: 14, ui: true, color: '#e8dcff' });
     this.bar(270, 628, 320, 6, okP, '#ffcc00', 'rgba(0,0,0,0)');
     this.button(250, 622, 360, 64, 'again');
     this.panel(670, 622, 360, 64, { stroke: '#0a84ff', lw: 3, r: 16 });
     this.text('BAŞKA ŞARKI', 850, 650, { size: 16, color: '#0a84ff' });
-    this.text('one hand up · ESC', 850, 674, { size: 14, ui: true, color: '#e8dcff' });
+    this.text('tek el yukarı', 850, 674, { size: 14, ui: true, color: '#e8dcff' });
     this.button(670, 622, 360, 64, 'songs');
   }
 
@@ -550,7 +550,7 @@ export class Renderer {
     ctx.fillStyle = 'rgba(10,2,24,0.7)';
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     this.text('DURDU', VIEW_W / 2, 330, { size: 44, color: '#ffcc00', shadow: '#7b61ff' });
-    this.text(app.pauseReason || 'press P to continue  ·  ESC to stop', VIEW_W / 2, 390, { size: 20, ui: true });
+    this.text(app.pauseReason || 'devam için dokun', VIEW_W / 2, 390, { size: 20, ui: true });
   }
 }
 

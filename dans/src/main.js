@@ -328,14 +328,14 @@ function updatePanel() {
     rows[i].meter.style.setProperty('--fill', `${Math.round(live * 100)}%`);
     rows[i].meter.style.setProperty('--col', scoreColor(live));
     const seen = s.reader.out.present;
-    rows[i].mode.textContent = !s.joined ? (seen ? 'seen - raise both hands to join' : '-')
-      : s.mode === 'bot' ? `${AVATARS[s.avatar].name} - AUTO dancer`
-        : `${AVATARS[s.avatar].name} - ${seen ? 'dancing' : 'not seen'}`;
+    rows[i].mode.textContent = !s.joined ? (seen ? 'göründü - katılmak için iki elini kaldır' : '-')
+      : s.mode === 'bot' ? `${AVATARS[s.avatar].name} - OTOMATİK dansçı`
+        : `${AVATARS[s.avatar].name} - ${seen ? 'dans ediyor' : 'görünmüyor'}`;
   });
   if (pose.ready) {
     const n = seats.filter((s) => s.reader.out.present).length;
-    $('cam-status').textContent = `Tracking ${n} dancer${n === 1 ? '' : 's'} (${Math.round(pose.fps)} fps)`;
-    app.cam.message = `Camera: ${n} dancer${n === 1 ? '' : 's'} seen`;
+    $('cam-status').textContent = `${n} dansçı takipte (${Math.round(pose.fps)} fps)`;
+    app.cam.message = `Kamera: ${n} dansçı görünüyor`;
   }
   pose.drawOverlay(seats.map((s, i) => ({
     lm: s.lm,

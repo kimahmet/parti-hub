@@ -1,19 +1,5 @@
 // Shared camera + MediaPipe pose helpers for the camera games (X, YouTube dance).
-const LIB = new URL('./dans/vendor/mediapipe/vision_bundle.mjs', import.meta.url).href;
-const WASM = new URL('./dans/vendor/mediapipe/wasm', import.meta.url).href;
-const MODEL = new URL('./dans/models/pose_landmarker_lite.task', import.meta.url).href;
-
-const cache = new Map();
-export async function landmarker(numPoses) {
-  if (cache.has(numPoses)) return cache.get(numPoses);
-  const vision = await import(LIB);
-  const files = await vision.FilesetResolver.forVisionTasks(WASM);
-  const opt = (delegate) => ({ baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: 'VIDEO', numPoses, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
-  let lm;
-  try { lm = await vision.PoseLandmarker.createFromOptions(files, opt('GPU')); } catch (e) { lm = await vision.PoseLandmarker.createFromOptions(files, opt('CPU')); }
-  cache.set(numPoses, lm);
-  return lm;
-}
+export { landmarker } from './mp.js';
 
 // quit(): the hub's × button. Stops every open camera; loops see cam.dead and end, a camera still opening is closed.
 let gen = 0;

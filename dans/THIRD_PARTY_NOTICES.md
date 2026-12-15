@@ -6,9 +6,9 @@ third-party components, which keep their own licenses.
 
 ## Google MediaPipe Tasks Vision 0.10.14
 
-- Files: `vendor/mediapipe/` (`vision_bundle.mjs`, `wasm/`)
+- Files: `../mp/` (`vision_bundle.mjs`, `wasm/`, shared with the hub)
 - Copyright: Google LLC / The MediaPipe Authors
-- License: Apache License 2.0 - full text in [vendor/mediapipe/LICENSE](vendor/mediapipe/LICENSE)
+- License: Apache License 2.0 - full text in [mp/LICENSE](../mp/LICENSE)
 - Source: https://github.com/google-ai-edge/mediapipe
 - Package: https://www.npmjs.com/package/@mediapipe/tasks-vision
 
@@ -16,7 +16,7 @@ third-party components, which keep their own licenses.
 
 - File: `models/hand_landmarker.task`
 - Copyright: Google LLC
-- License: Apache License 2.0 - same text as [vendor/mediapipe/LICENSE](vendor/mediapipe/LICENSE)
+- License: Apache License 2.0 - same text as [mp/LICENSE](../mp/LICENSE)
 - Download: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
 - Model card: https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker
 

@@ -74,5 +74,7 @@ export const KEYS = [
 
 export const FONT = '-apple-system, BlinkMacSystemFont, system-ui, sans-serif';
 export const GAME_TITLE = 'DANS';
+// the hub passes the pair's names: dans/index.html#n=Ali|Veli
+export const NAMES = (new URLSearchParams(location.hash.slice(1)).get('n') || '').split('|').map((n) => n.trim().toLocaleUpperCase('tr')).filter(Boolean);
 
 export const NEON = ['#7b61ff', '#bf5af2', '#0a84ff', '#34c759', '#ffcc00', '#ff9500'];

@@ -134,7 +134,7 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
 #ytGo{position:absolute;left:50%;top:50%;translate:-50% -50%;min-width:200px;min-height:70px;font-size:22px}
 #ytQuit{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;min-height:44px;padding:0;font-size:22px;color:#fff;background:rgba(60,60,67,.5)}
 #kbTime{font:600 30px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--mute)}
-#kbPlay.flash-ok{background:var(--grn)}#kbPlay.flash-ps{background:var(--red)}
+#kbPlay.flash-ok{background:var(--grn);color:#fff}#kbPlay.flash-ps{background:var(--org,#f39c12);color:#fff}#kbPlay.sens .zone{visibility:hidden}
 .res{display:flex;flex-wrap:wrap;gap:6px}.res span{padding:4px 12px;border-radius:999px;background:var(--bg);font-size:15px}.res .y{background:var(--grn);color:#fff}.res .n{text-decoration:line-through;opacity:.5}
 .lot{background:var(--card);border-radius:28px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
 .lot .word{font-size:clamp(30px,10vw,46px)}
@@ -236,7 +236,7 @@ hr{border:0;border-top:.5px solid var(--sep);margin:4px 0}
   <div class="box" id="kbLast" hidden><span class="label" id="kbLastT"></span><div class="res" id="kbRes"></div></div>
 </section>
 <div id="kbPlay" aria-live="polite">
-  <button class="zone ok" id="kbOk">← Bildim</button><button class="zone ps" id="kbPs">Pas →</button>
+  <button class="zone ok" id="kbOk">Bildim</button><button class="zone ps" id="kbPs">Pas</button>
   <div id="kbCard"><span id="kbTime"></span><div id="kbWord"></div></div>
 </div>
 
@@ -448,11 +448,14 @@ function renderKb(){const ns=names();if(kbTurn>=ns.length)kbTurn=0;$('kbWho').te
 const KBPAT=[1,2,1,3,2,1,2,3];let kbBags={},kbI=0;
 const nextWord=()=>{const lv=KBPAT[kbI++%KBPAT.length];if(!kbBags[lv]?.length)kbBags[lv]=shuffle(PACK.kb[lv].slice());
   kbCur=[kbBags[lv].pop(),lv];$('kbWord').textContent=kbCur[0];};
-async function kbBegin(){kbLog=[];kbI=0;let c=3;await tiltOn();$('kbPlay').classList.add('on');kbLand(1);$('kbWord').textContent='Telefonu alnına koy';$('kbTime').textContent=c;
+async function kbBegin(){kbLog=[];kbI=0;let c=3;await tiltOn();tl.side=null;tl.cal=[];$('kbPlay').classList.add('on');kbLand(1);$('kbWord').textContent='Telefonu alnına koy';$('kbTime').textContent=c;
   try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}
-  kbT=setInterval(()=>{c--;if(c>0){$('kbTime').textContent=c;return}clearInterval(kbT);setRot();kbLeft=KBSEC;$('kbTime').textContent=kbLeft;nextWord();
+  kbT=setInterval(()=>{c--;if(c>0){$('kbTime').textContent=c;return}clearInterval(kbT);tiltStart();kbLeft=KBSEC;$('kbTime').textContent=kbLeft;nextWord();
     kbT=setInterval(()=>{kbLeft--;$('kbTime').textContent=kbLeft;if(kbLeft<=0)kbEnd()},1000)},1000)}
-function kbMark(ok){if(!kbCur||kbLeft<=0||!$('kbPlay').classList.contains('on'))return;kbLog.push([kbCur[0],ok,kbCur[1]]);const p=$('kbPlay');p.classList.add(ok?'flash-ok':'flash-ps');setTimeout(()=>p.classList.remove('flash-ok','flash-ps'),180);try{navigator.vibrate?.(ok?60:[30,40,30])}catch(e){}nextWord()}
+// like the classic forehead games: the answer shows for a moment so the group sees it, then the next card
+function kbMark(ok){if(!kbCur||kbLeft<=0||!$('kbPlay').classList.contains('on'))return;kbLog.push([kbCur[0],ok,kbCur[1]]);kbCur=null;const p=$('kbPlay');
+  p.classList.add(ok?'flash-ok':'flash-ps');$('kbWord').textContent=ok?'Bildim!':'Pas';try{navigator.vibrate?.(ok?60:[30,40,30])}catch(e){}
+  setTimeout(()=>{p.classList.remove('flash-ok','flash-ps');if(p.classList.contains('on')&&kbLeft>0)nextWord()},600)}
 function kbEnd(){clearInterval(kbT);kbCur=null;$('kbPlay').classList.remove('on');kbLand(0);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
   const ns=names(),n=ns[kbTurn],got=kbLog.filter(x=>x[1]).length;kbRound[n]=got;
   $('kbLastT').textContent=`${n}: ${got} puan`;$('kbRes').innerHTML=kbLog.map(([w,ok])=>`<span class="${ok?'y':'n'}">${esc(w)}</span>`).join('');$('kbLast').hidden=false;
@@ -492,22 +495,35 @@ function tdResult(){const avg={};T.ns.forEach(n=>{const g=V.got[n];avg[n]=g.leng
   go('tdEnd')}
 
 
-// ---- tilt (Kim Bu?): gravity z in Android convention; iOS reports the opposite sign
+// ---- tilt (Kim Bu?). One source of truth: gravity in the phone's own frame (Android sign; iOS reports the opposite).
+// The up side only changes while the phone stands upright and is clearly on a new side (never while tilted to answer),
+// and the head angle is calibrated at turn start so a tilted forehead still counts as neutral. Screen to floor = Bildim, to ceiling = Pas, like Heads Up.
 const IOS=typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function',SG=IOS?-1:1;
-let grav={x:0,y:0,z:0},armed=true,motionAsked=false,upAng=null;
-function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.z==null)return;grav={x:SG*g.x,y:SG*g.y,z:SG*g.z};upAng=pickUp(grav,upAng);if($('kbPlay').classList.contains('on'))setRot();
-  const z=grav.z;if(Math.abs(z)<3){armed=true;return}if(!armed)return;
-  if(z<-6){armed=false;kbMark(true)}else if(z>6){armed=false;kbMark(false)}} // screen to floor = bildim, to ceiling = pas
-// hysteresis: only switch sides when the phone stands upright and is within 30° of the new side, so the card does not flip while it is carried to the forehead
-function pickUp(g,cur){if(Math.hypot(g.x,g.y)<7)return cur;const a=Math.atan2(g.x,g.y)*180/Math.PI,q=Math.round(a/90)*90;
-  return Math.abs(a-q)<30?((q+540)%360)-180:cur}
+const TL={on:35,off:15,hold:120,maxCal:30}; // degrees from the calibrated neutral; ms the tilt must last
+const tl={side:null,neutral:0,cal:[],armed:true,since:0,dir:0,sens:false};let grav={x:0,y:0,z:0},motionAsked=false;
+// pure: which phone edge points to world up (0 top, 90 right, 180 bottom, -90 left) and the screen's pitch (+ = facing ceiling)
+const upAng=g=>Math.atan2(g.x,g.y)*180/Math.PI,upSide=g=>{const q=Math.round(upAng(g)/90)*90;return ((q+540)%360)-180};
+const clearSide=g=>Math.hypot(g.x,g.y)>7&&Math.abs(((upAng(g)-upSide(g))+540)%360-180)<30; // upright and within 30° of a side
+const pitch=g=>{const n=Math.hypot(g.x,g.y,g.z)||1;return Math.asin(Math.max(-1,Math.min(1,g.z/n)))*180/Math.PI};
+// pure: one step of the tilt detector; returns 1 (Bildim), -1 (Pas) or 0
+function tiltStep(st,d,t){if(Math.abs(d)<TL.off){st.armed=true;st.dir=0;return 0}if(!st.armed)return 0;
+  const dir=d<=-TL.on?1:d>=TL.on?-1:0;if(dir!==st.dir){st.dir=dir;st.since=t;return 0}
+  if(dir&&t-st.since>=TL.hold){st.armed=false;st.dir=0;return dir}return 0}
+function onMotion(e){const g0=e.accelerationIncludingGravity;if(!g0||g0.z==null)return;const g={x:SG*g0.x,y:SG*g0.y,z:SG*g0.z},n=Math.hypot(g.x,g.y,g.z);
+  if(n<5||n>15)return; // a jolt, not a tilt
+  grav=g;if(!$('kbPlay').classList.contains('on'))return;
+  if(!tl.sens){tl.sens=true;$('kbPlay').classList.add('sens')}
+  if(tl.side===null){if(clearSide(g))setRot(upSide(g));tl.cal.push(pitch(g));if(tl.cal.length>30)tl.cal.shift();return} // countdown: follow the phone, learn the head angle
+  const d=pitch(g)-tl.neutral;if(Math.abs(d)<TL.off&&clearSide(g))tl.side=upSide(g);setRot(tl.side); // also catches the OS turning the page
+  const r=tiltStep(tl,d,e.timeStamp||performance.now());if(r)kbMark(r>0)}
+function tiltStart(){const c=tl.cal.slice(-15).sort((a,b)=>a-b),m=c.length?c[c.length>>1]:0;tl.neutral=Math.abs(m)<=TL.maxCal?m:0;
+  tl.side=clearSide(grav)?upSide(grav):(tl.lastSide??-90);tl.armed=false;tl.dir=0;setRot(tl.side)} // armed only after the phone is held still at neutral
 async function tiltOn(){if(motionAsked)return;motionAsked=true;
   try{if(IOS&&await DeviceMotionEvent.requestPermission()!=='granted')return}catch(e){return}
   addEventListener('devicemotion',onMotion)}
-// upAng: which way is world-up, clockwise from the phone's top (only updated while the phone stands upright).
-// The OS already turned the page by the screen angle (or not, if rotation is locked); rotate the card by the rest.
+// The OS may or may not have turned the page (rotation lock, sensorLandscape); turn the card by whatever is left.
 const scrAng=()=>((screen.orientation?.angle??window.orientation??0)+360)%360;
-function setRot(){if(upAng===null)return;const r=((upAng-scrAng())%360+540)%360-180,cls=r===90?'rot90':r===-90?'rot-90':r===-180||r===180?'rot180':'';
+function setRot(side){if(side==null)return;tl.lastSide=side;const r=((side-scrAng())%360+540)%360-180,cls=r===90?'rot90':r===-90?'rot-90':r===-180||r===180?'rot180':'';
   const c=$('kbCard');if(c.dataset.r===cls)return;c.dataset.r=cls;c.classList.remove('rot90','rot-90','rot180');if(cls)c.classList.add(cls)}
 
 // ---- Ben Kimim?: everyone gets a level-1 card; turns rotate; solving order scores 3-2-1

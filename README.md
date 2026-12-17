@@ -1,4 +1,4 @@
-# Parti hub
+# Şamata
 
 Tek telefonla oynanan parti oyunları: Imposter, Dans (kamera, YouTube dansları), Kim Bu? (telefon alında, eğerek), Ben Kimim?, 20 Dolar (açık artırma) ve Escape from the X (kamera). Rage mode beş oyunu arka arkaya oynatır, puanlar birikir.
 

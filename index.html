@@ -439,6 +439,8 @@ $('impSeen').onclick=()=>{iturn++;if(iturn<I.ns.length)impPass();else{$('impFirs
 $('impShowBtn').onclick=e=>{e.currentTarget.hidden=true;$('impWho').textContent=I.ns[I.imp];$('impW2').textContent=I.word;$('impReveal').hidden=false};
 
 // KIM BU
+// Android app: hold the screen in landscape during a turn so the Bildim/Pas halves face the right way
+const kbLand=on=>{try{window.SamataNative?.landscape(!!on)}catch(e){}};
 let kbDeck=[],kbTurn=0,kbRound={},kbCur=null,kbT=null,kbLeft=20,kbLog=[];
 const KBSEC=20;
 function renderKb(){const ns=names();if(kbTurn>=ns.length)kbTurn=0;$('kbWho').textContent=ns[kbTurn];$('kbProg').textContent=`Tur: ${kbTurn+1}/${ns.length} oyuncu`}
@@ -446,12 +448,12 @@ function renderKb(){const ns=names();if(kbTurn>=ns.length)kbTurn=0;$('kbWho').te
 const KBPAT=[1,2,1,3,2,1,2,3];let kbBags={},kbI=0;
 const nextWord=()=>{const lv=KBPAT[kbI++%KBPAT.length];if(!kbBags[lv]?.length)kbBags[lv]=shuffle(PACK.kb[lv].slice());
   kbCur=[kbBags[lv].pop(),lv];$('kbWord').textContent=kbCur[0];};
-async function kbBegin(){kbLog=[];kbI=0;let c=3;await tiltOn();$('kbPlay').classList.add('on');$('kbWord').textContent='Telefonu alnına koy';$('kbTime').textContent=c;
+async function kbBegin(){kbLog=[];kbI=0;let c=3;await tiltOn();$('kbPlay').classList.add('on');kbLand(1);$('kbWord').textContent='Telefonu alnına koy';$('kbTime').textContent=c;
   try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}
   kbT=setInterval(()=>{c--;if(c>0){$('kbTime').textContent=c;return}clearInterval(kbT);setRot();kbLeft=KBSEC;$('kbTime').textContent=kbLeft;nextWord();
     kbT=setInterval(()=>{kbLeft--;$('kbTime').textContent=kbLeft;if(kbLeft<=0)kbEnd()},1000)},1000)}
 function kbMark(ok){if(!kbCur||kbLeft<=0||!$('kbPlay').classList.contains('on'))return;kbLog.push([kbCur[0],ok,kbCur[1]]);const p=$('kbPlay');p.classList.add(ok?'flash-ok':'flash-ps');setTimeout(()=>p.classList.remove('flash-ok','flash-ps'),180);try{navigator.vibrate?.(ok?60:[30,40,30])}catch(e){}nextWord()}
-function kbEnd(){clearInterval(kbT);kbCur=null;$('kbPlay').classList.remove('on');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+function kbEnd(){clearInterval(kbT);kbCur=null;$('kbPlay').classList.remove('on');kbLand(0);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
   const ns=names(),n=ns[kbTurn],got=kbLog.filter(x=>x[1]).length;kbRound[n]=got;
   $('kbLastT').textContent=`${n}: ${got} puan`;$('kbRes').innerHTML=kbLog.map(([w,ok])=>`<span class="${ok?'y':'n'}">${esc(w)}</span>`).join('');$('kbLast').hidden=false;
   kbTurn++;if(kbTurn>=ns.length){placePts(kbRound);kbRound={};kbTurn=0;$('kbLast').hidden=true;return done('kb')}
@@ -664,7 +666,7 @@ if(DEV){
 const menu=on=>{if(on)renderBoard();const rb=$('reset');rb.dataset.s='';rb.textContent='Puanları sıfırla';rb.blur();$('menu').hidden=!on;const home=$('home').classList.contains('on');$('menuBack').hidden=$('menuHome').hidden=home;$('menuClose').hidden=!home;$('gear').hidden=on||home};
 $('gear').onclick=$('setBtn').onclick=()=>menu(1);
 $('menuBack').onclick=$('menuClose').onclick=()=>menu(0);
-$('menuHome').onclick=async()=>{menu(0);rage=false;clearInterval(leadT);if($('kbPlay').classList.contains('on')){clearInterval(kbT);kbCur=null;$('kbPlay').classList.remove('on')}
+$('menuHome').onclick=async()=>{menu(0);rage=false;clearInterval(leadT);if($('kbPlay').classList.contains('on')){clearInterval(kbT);kbCur=null;$('kbPlay').classList.remove('on');kbLand(0)}
   dansClose();const cam=!$('xLayer').hidden||!$('ytLayer').hidden;$('xLayer').hidden=$('ytLayer').hidden=true;$('ytBox').replaceChildren();go('home');if(cam){xLock(0);(await loadCam()).quit()}};
 // phone back button: in a game it opens this menu instead of leaving the app; on the home screen it leaves as usual
 // Android app: MainActivity calls hubBack(); false means leave the app
